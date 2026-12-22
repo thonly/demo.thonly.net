@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="googlebot" content="noindex,nofollow">
+<meta name="bingbot" content="noindex,nofollow">
+<meta name="slurp" content="noindex,nofollow">
+<meta name="yandex" content="noindex,nofollow">
+<script src="./analytics.js?v=d0e09a73"></script>
+<title>thonly.net: walk the pond (rough draft)</title>
+<meta name="description" content="A rough version of an imagined world on Indra’s Net, in plain shapes. Walk a pond at night.">
+<meta name="theme-color" content="#070b22">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://demo.thonly.net/walk.html">
+<meta property="og:title" content="Walk the pond (rough draft)">
+<meta property="og:description" content="A rough version of an imagined world on Indra’s Net, in plain shapes. It charges nobody.">
+<meta property="og:image" content="https://demo.thonly.net/og-walk.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A pond at night in plain shapes: a path, a village rest house and lit halls far off.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="site.webmanifest">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Khmer:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#070b22;color:#eef1ff;font-family:"IBM Plex Sans","Noto Sans Khmer",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+:root{--bl-l:none;--bl-d:inline}
+#world{position:fixed;inset:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#world canvas{display:block;outline:none}
+header{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none;z-index:2}
+header>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:8px;font:600 18px "Newsreader",serif;text-shadow:0 1px 8px #040718;min-height:44px}
+.right{display:flex;gap:8px}
+button,a.btn{font:500 14px "IBM Plex Sans","Noto Sans Khmer",sans-serif;color:#eef1ff;background:rgba(9,14,40,.62);border:1px solid rgba(210,220,255,.3);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.go{background:#ffd48a;color:#1a1438;border-color:#ffd48a;font-weight:600}
+button.ic{width:44px;padding:0}
+.tags{position:fixed;left:12px;top:calc(60px + env(safe-area-inset-top));display:flex;gap:6px;flex-wrap:wrap;z-index:2;pointer-events:none;max-width:calc(100vw - 24px)}
+.chip{font-size:12px;border:1px solid rgba(255,212,138,.6);color:#ffd48a;border-radius:999px;padding:2px 10px;background:rgba(9,14,40,.55)}
+.chip.dim{border-color:rgba(210,220,255,.3);color:#c9d0f2}
+h1,h2{font-family:"Newsreader","Noto Sans Khmer",serif;font-weight:600}
+.panel{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:3}
+#intro{text-align:center;background:rgba(7,11,34,.82);border:1px solid rgba(210,220,255,.18);border-radius:20px;padding:18px 16px 14px}
+#intro h1{font-size:24px;line-height:1.25}
+html[lang=km] #intro h1{font-size:20px;line-height:1.7}
+#intro p{font-size:15px;line-height:1.55;color:#d6dcf8;margin-top:6px}
+html[lang=km] #intro p{line-height:1.9}
+#intro p.small{font-size:12px;color:#aeb8e4;margin-top:8px}
+.row{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+#card{background:#f8f1de;color:#261f3d;border-radius:18px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(2,4,18,.55);max-height:45vh;overflow:auto}
+#card .k{font-size:12px;color:#6d6488;padding-right:44px}
+#card h2{font-size:17px;line-height:1.3;padding-right:44px}
+#card .note{font:500 17px/1.5 "Newsreader","Noto Sans Khmer",serif;margin-top:8px}
+html[lang=km] #card .note{font-size:16px;line-height:1.9}
+#card .only{font-size:12px;color:#6d6488;border-top:1px solid #e2d6b8;padding-top:8px;margin-top:10px;line-height:1.6}
+#card .x{position:absolute;right:6px;top:6px;width:44px;padding:0;background:none;border:0;color:#6d6488;font-size:24px}
+#card .next{margin-top:10px}
+#bar{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2}
+body.noting #bar{bottom:auto;top:calc(92px + env(safe-area-inset-top))}
+#stats{position:fixed;left:8px;top:calc(92px + env(safe-area-inset-top));max-width:calc(100vw - 16px);pointer-events:none;z-index:4;font:12px/1.5 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.7);padding:6px 8px;border-radius:8px;white-space:pre}
+#toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);background:#eef1ff;color:#0b1030;border-radius:999px;padding:8px 16px;font-size:14px;z-index:5}
+@media (min-width:760px){.panel{left:auto;right:32px;bottom:32px;width:420px}#intro{left:32px;right:auto;text-align:left}#intro .row{justify-content:flex-start}}
+body.card-only header,body.card-only .tags,body.card-only #bar,body.card-only .panel{display:none}
+/* the words page, for a device that cannot draw the world */
+#words{position:fixed;inset:0;overflow:auto;background:#fcfbfe;color:#201b33;padding:84px 20px 30px}
+#words>div{max-width:34rem;margin:0 auto}
+#words h1{font-size:28px;line-height:1.3;margin:12px 0 14px}
+#words p{line-height:1.7;margin-bottom:14px}
+#words .warn{border-left:3px solid #c98a2b;padding-left:12px}
+#words a.btn{background:#ffd48a;color:#1a1438;border-color:#ffd48a;font-weight:600;margin-bottom:14px}
+#words li{margin:0 0 12px 18px;line-height:1.6}
+#words .chip{color:#7a5310;border-color:#c98a2b;background:none}
+body.words{--bl-l:inline;--bl-d:none}
+body.words header .brand{text-shadow:none;color:#201b33}
+body.words header button{background:#fcfbfe;color:#201b33;border-color:#d8d4e6}
+body.words .tags,body.words #bar,body.words .panel{display:none}
+@media (prefers-color-scheme:dark){
+  #words{background:#0a0a0f;color:#eef1ff} #words .chip{color:#ffd48a}
+  body.words{--bl-l:none;--bl-d:inline} body.words header .brand{color:#eef1ff}
+  body.words header button{background:#0a0a0f;color:#eef1ff;border-color:#33334a}
+}
+</style>
+</head>
+<body>
+<main>
+<div id="world"></div>
+<header>
+  <span class="brand"><svg class="body-logo" viewBox="3 7 92 84" style="width:1.37em;height:1.25em" aria-hidden="true"><g style="display:var(--bl-l,inline)"><g fill="#0c8fd0"><circle cx="26.5" cy="16.5" r="7.5"/><circle cx="60" cy="16.5" r="7.5"/><circle cx="88" cy="16.5" r="7.5"/></g><path fill="none" stroke="#0c8fd0" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" d="M9 36H44M26.5 36V85M60 36V85M88 36V85M60 57H88"/></g><g style="display:var(--bl-d,none)"><g fill="#38bdf8"><circle cx="26.5" cy="16.5" r="7.5"/><circle cx="60" cy="16.5" r="7.5"/><circle cx="88" cy="16.5" r="7.5"/></g><path fill="none" stroke="#38bdf8" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" d="M9 36H44M26.5 36V85M60 36V85M88 36V85M60 57H88"/></g></svg><b>THonly™ Worlds</b></span>
+  <span class="right"><button type="button" id="lang"></button><button type="button" class="ic" id="share"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></span>
+</header>
+<div class="tags"><span class="chip" data-t="imagined"></span><span class="chip dim" data-t="rough"></span><span class="chip dim" data-t="kmd"></span></div>
+<section class="panel" id="intro">
+  <h1 data-t="title"></h1>
+  <p data-t="sub"></p>
+  <div class="row"><button type="button" class="go" id="guide" data-t="tour"></button><button type="button" id="own" data-t="own"></button></div>
+  <p class="small" id="hint"></p>
+  <p class="small" data-t="foot"></p>
+</section>
+<section class="panel" id="card" hidden aria-live="polite">
+  <button type="button" class="x" id="close">×</button>
+  <p class="k" id="kicker"></p>
+  <h2 id="ctitle"></h2>
+  <p class="note" id="cnote"></p>
+  <button type="button" class="go next" id="next" data-t="next" hidden></button>
+  <p class="only" data-t="only"></p>
+</section>
+<div id="bar" hidden><button type="button" id="tour"></button></div>
+<div id="words" hidden><div>
+  <span class="chip" data-t="imagined"></span>
+  <h1 data-t="title"></h1>
+  <p class="warn" data-t="nod"></p>
+  <p data-t="about"></p>
+  <a class="btn" href="https://thonly.org/research/the-pond-at-night" data-t="essay"></a>
+  <ul id="list"></ul>
+  <p data-t="foot"></p>
+</div></div>
+</main>
+<pre id="stats" hidden></pre>
+<div id="toast" hidden></div>
+<script type="module">
+import { THINGS } from "./walk/things.js?v=7d6e8148";
+
+const W = {
+ en: { other: "ខ្មែរ", imagined: "Imagined", rough: "Rough draft in plain shapes", kmd: "", title: "An imagined world on Indra’s Net",
+   sub: "Walk through one person’s world of thanks.", tour: "Show me around", own: "Walk on my own", stop: "Stop the tour", next: "Next",
+   touch: "Drag to look. Tap the ground to walk.", keys: "Drag to look. Walk with W A S D or the arrow keys, or click the ground.",
+   only: "You can read here. Only someone there in person can write.", foot: "A test of walking, not finished art. It charges nobody. Visits are counted without cookies.",
+   nod: "Your device can’t draw the world here. You can still read the essay it comes from, and the notes below.",
+   about: "This is a walk through a pond at night, a picture from an essay by Thon Ly. Along the way are things he is thankful for, each with a short note.",
+   essay: "Read The Pond at Night", share: "Share this page", close: "Close", copied: "Link copied" },
+ km: { other: "English", imagined: "ការស្រមៃ", rough: "សេចក្ដីព្រាងរាងសាមញ្ញ", kmd: "ភាសាខ្មែរព្រាង", title: "ពិភពស្រមៃមួយ លើបណ្ដាញព្រះឥន្ទ្រ",
+   sub: "ដើរកាត់ពិភពនៃការអរគុណ របស់មនុស្សម្នាក់។", tour: "នាំខ្ញុំដើរមើល", own: "ដើរដោយខ្លួនឯង", stop: "បញ្ឈប់ការនាំដើរ", next: "បន្ទាប់",
+   touch: "អូសដើម្បីមើល។ ចុចលើដី ដើម្បីដើរ។", keys: "អូសដើម្បីមើល។ ដើរដោយគ្រាប់ចុច W A S D ឬគ្រាប់ព្រួញ ឬចុចលើដី។",
+   only: "អ្នកអាចអាននៅទីនេះ។ មានតែអ្នកដែលនៅទីនោះផ្ទាល់ ទើបអាចសរសេរបាន។", foot: "ការសាកល្បងការដើរ មិនទាន់ជាគំនូរពេញលេញទេ។ វាមិនយកលុយពីនរណាឡើយ។ ការចូលមើលត្រូវបានរាប់ដោយគ្មានខូគី។",
+   nod: "ឧបករណ៍របស់អ្នកមិនអាចបង្ហាញពិភពនេះបានទេ។ អ្នកនៅតែអាចអានអត្ថបទដើម និងសារខាងក្រោមបាន។",
+   about: "នេះជាការដើរកាត់ស្រះមួយនៅពេលយប់ ជារូបភាពមួយពីអត្ថបទរបស់ Thon Ly។ តាមផ្លូវ មានអ្វីៗដែលគាត់ដឹងគុណ ហើយមួយៗមានសារខ្លីមួយ។",
+   essay: "អាន The Pond at Night (ជាភាសាអង់គ្លេស)", share: "ចែករំលែកទំព័រនេះ", close: "បិទ", copied: "បានចម្លងតំណ" },
+};
+const q = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+const store = { get: () => { try { return localStorage.getItem("lang"); } catch { return null; } }, set: v => { try { localStorage.setItem("lang", v); } catch {} } };
+let lang = q.get("lang") || store.get() || ((navigator.language || "").startsWith("km") || Intl.DateTimeFormat().resolvedOptions().timeZone === "Asia/Phnom_Penh" ? "km" : "en");
+if (!W[lang]) lang = "en";
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const reduced = () => q.has("still") || still.matches;
+let walk = null, noteId = null, touring = false, began = false;
+
+function paint() {
+  const t = W[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; e.hidden = !t[e.dataset.t] || (e.id === "next" && !(touring && reduced())); });
+  $("lang").textContent = t.other;
+  $("share").setAttribute("aria-label", t.share); $("close").setAttribute("aria-label", t.close);
+  $("hint").textContent = matchMedia("(pointer: coarse)").matches ? t.touch : t.keys;
+  $("tour").textContent = touring ? t.stop : t.tour;
+  $("list").replaceChildren(...THINGS.map(x => { const li = document.createElement("li"), b = document.createElement("b"); b.textContent = x[lang].title; li.append(b, document.createElement("br"), x[lang].note); return li; }));
+  card();
+}
+function card() {
+  const x = THINGS.find(t => t.id === noteId);
+  $("card").hidden = !x || !began;
+  document.body.classList.toggle("noting", !!x && began);
+  if (!x) return;
+  $("kicker").textContent = x.kicker?.[lang] || ""; $("kicker").hidden = !x.kicker;
+  $("ctitle").textContent = x[lang].title; $("cnote").textContent = x[lang].note;
+  $("next").hidden = !(touring && reduced());
+}
+function begin() { if (began) return; began = true; $("intro").hidden = true; $("bar").hidden = false; card(); }
+function fallback() {
+  document.body.classList.add("words");
+  $("words").hidden = false; $("world").hidden = true; $("intro").hidden = true; $("card").hidden = true; $("bar").hidden = true;
+}
+
+$("lang").onclick = () => { lang = lang === "en" ? "km" : "en"; store.set(lang); paint(); };
+$("share").onclick = async () => {
+  const url = location.origin + location.pathname;
+  try { if (navigator.share) { await navigator.share({ title: document.title, url }); return; } } catch (e) { if (e?.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); $("toast").textContent = W[lang].copied; $("toast").hidden = false; setTimeout(() => { $("toast").hidden = true; }, 2200); } catch { prompt("", url); }
+};
+$("guide").onclick = () => { begin(); walk.tourStart(); };
+$("own").onclick = begin;
+$("tour").onclick = () => { touring ? walk.tourStop() : walk.tourStart(); };
+$("close").onclick = () => walk.close();
+$("next").onclick = () => walk.tourNext();
+addEventListener("keydown", e => { if (e.code === "Escape" && noteId) walk?.close(); });
+
+paint();
+try {
+  if (q.has("nogl")) throw new Error("asked for the words page");
+  const { mount } = await import("./walk/world.js?v=dcf22954");
+  walk = mount($("world"), { things: THINGS, reduced: reduced(),
+    onNote: id => { noteId = id; card(); }, onTour: on => { touring = on; $("tour").textContent = on ? W[lang].stop : W[lang].tour; card(); },
+    onMove: begin, onLost: fallback });
+  still.addEventListener("change", () => walk.setReduced(reduced()));
+  if (q.get("at") && walk.place(q.get("at"))) begin();
+  if (q.has("tour")) { begin(); walk.tourStart(); }
+  if (q.has("card")) document.body.classList.add("card-only");
+  window.__walk = walk;
+  if (q.has("stats")) {
+    const ready = Math.round(performance.now());
+    $("stats").hidden = false;
+    setInterval(() => {
+      const s = walk.stats(), bytes = performance.getEntriesByType("resource").concat(performance.getEntriesByType("navigation")).reduce((a, r) => a + (r.encodedBodySize || 0), 0);
+      $("stats").textContent = `${s.fps} frames/s · ${s.calls} draws · ${Math.round(s.triangles / 1000)}k triangles\n${s.width}×${s.height} (ratio ${s.ratio}) · ready in ${ready} ms · ${(bytes / 1024).toFixed(0)} KB`;
+    }, 500);
+  }
+  if (q.has("selftest")) (await import("./walk/selftest.js?v=f79c088b")).run(walk, THINGS);
+} catch (e) {
+  console.warn(e);
+  fallback();
+}
+</script>
+</body>
+</html>

@@ -1,18 +1,21 @@
 # demo.thonly.net
 
-Drawings of the first frames of a walkable world for `thonly.net`: arriving at a pond at night, one thing with its note, the rise to Earth, and coming down at the Tonlé Sap, on a phone and on a desktop, in English and Khmer. The setting follows the essay [*The Pond at Night*](https://thonly.org/research/the-pond-at-night). These are drawings. Nothing is live, you cannot walk in them yet, and they charge nobody.
+Drawings of the first frames of a walkable world for `thonly.net`: arriving at a pond at night, one thing with its note, the rise to Earth, and coming down at the Tonlé Sap, on a phone and on a desktop, in English and Khmer. The setting follows the essay [*The Pond at Night*](https://thonly.org/research/the-pond-at-night). Beside the drawings is a first rough walk in plain shapes, to test how moving feels. Nothing here is the real site, and nothing charges anybody.
 
-**Front door:** <https://demo.thonly.net/> · **The wall** (every frame at once): <https://demo.thonly.net/wall.html>
+**Front door:** <https://demo.thonly.net/> · **The walk:** <https://demo.thonly.net/walk.html> · **The wall** (every frame at once): <https://demo.thonly.net/wall.html>
 
 ## Rebuild
 
 ```sh
 python3 build-boards.py                              # the frames + board.css + canvas.json
+python3 build-walk.py                                # walk.html's logo and script stamps (walk.html and walk/ are hand-written)
 python3 build-index.py && python3 build-wall.py      # the front door and the wall, generated from canvas.json
-python3 build-og.py                                  # the link-preview card
+python3 build-og.py                                  # the two link-preview cards
 node scripts/check-brand.mjs                         # the vendored brand layer still matches brand.lock
 ```
 
-⛔ Never hand-edit a generated file (`*.html`, `board.css`, `canvas.json`). Edit `build-boards.py` or `board.base.css`.
+⛔ Never hand-edit a generated file (the frames, `index.html`, `wall.html`, `board.css`, `canvas.json`). Edit `build-boards.py` or `board.base.css`. `walk.html` and `walk/` are the exception: they are source.
+
+**The walk.** `walk/world.js` is plain three.js (copied into `vendor/`, MIT license beside it) with no framework, so it can move into the real site. `walk/things.js` holds the seven things. Test queries: `?at=sala` · `?lang=km` · `?stats` (frame rate and size) · `?still` (the reduced-motion path) · `?nogl` (the words page) · `?selftest`.
 
 The Khmer is our own draft until a native reader approves it, and every Khmer frame says so. The desktop frames are a smoother stand-in, not yet the realistic look. The spec these follow is private. This repo is public.

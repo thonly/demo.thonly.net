@@ -1,0 +1,26 @@
+// The seven things: one record each, so the page, the globe and AR can read the same data later.
+// Meters. x is right, z is negative going forward. `at` is where the thing is, `stand` is where to read it from.
+export const THINGS = [
+    { id: "letter", at: [1.55, -6], stand: [0.2, -4.9], size: 0.24, y: 1.0, radius: 2.4,
+      en: { title: "A thank-you letter a teacher read aloud", note: "Thank you for reading it aloud. I wasn’t in the room, and it still reached me." },
+      km: { title: "សំបុត្រអរគុណ ដែលគ្រូបានអានឮៗ", note: "អរគុណដែលបានអានវាឮៗ។ ខ្ញុំមិននៅក្នុងបន្ទប់នោះទេ តែវានៅតែមកដល់ខ្ញុំ។" } },
+    { id: "page", at: [-1.55, -11.5], stand: [-0.2, -10.3], size: 0.42, y: 0.75, radius: 2.4,
+      en: { title: "A Tipiṭaka page my father types", note: "Thank you, Dad, for every letter, so it isn’t lost." },
+      km: { title: "ទំព័រព្រះត្រៃបិដក ដែលប៉ាវាយ", note: "អរគុណប៉ា សម្រាប់គ្រប់តួអក្សរ ដើម្បីកុំឲ្យវាបាត់បង់។" } },
+    { id: "rice", at: [1.45, -17], stand: [0.1, -15.8], size: 0.22, y: 0.3, radius: 2.4,
+      en: { title: "A bowl of rice", note: "Thank you for the season it took to reach my bowl." },
+      km: { title: "បាយមួយចាន", note: "អរគុណសម្រាប់មួយរដូវ ទម្រាំមកដល់ចានខ្ញុំ។" } },
+    { id: "fish", at: [-1.9, -23], stand: [-0.4, -21.8], size: 0.4, y: 0.05, radius: 2.5,
+      en: { title: "A fish, alive", note: "You fed me with your life. I can’t repay that, and I won’t look away." },
+      km: { title: "ត្រីមួយក្បាល", note: "អ្នកបានចិញ្ចឹមខ្ញុំដោយជីវិតរបស់អ្នក។ ខ្ញុំសងវិញមិនបានទេ ហើយខ្ញុំនឹងមិនបែរមុខចេញឡើយ។" } },
+    { id: "tree", at: [7.4, -29], stand: [1.6, -29], size: 4.2, y: 2.4, radius: 6.2,
+      en: { title: "A shade tree", note: "Thank you for the walk after the meal." },
+      km: { title: "ដើមឈើមានម្លប់", note: "អរគុណសម្រាប់ការដើរ ក្រោយពេលបាយ។" } },
+    { id: "sala", at: [0, -38], stand: [0, -31.6], size: 6, y: 2.0, radius: 6.8,
+      en: { title: "A village sala", note: "Thank you to the village that built a room with no walls and charged no one." },
+      km: { title: "សាលាក្នុងភូមិ", note: "អរគុណដល់ភូមិ ដែលបានសង់សាលាគ្មានជញ្ជាំង ហើយមិនដែលយកលុយពីនរណាឡើយ។" } },
+    { id: "tonle", at: [12.6, -51.2], stand: [7.9, -48.4], size: 4.5, y: 0.4, radius: 5.8,
+      kicker: { en: "Renowned as the river that reverses", km: "ល្បីថាជាទន្លេដែលហូរត្រឡប់" },
+      en: { title: "The Tonlé Sap", note: "Thank you for turning back every year." },
+      km: { title: "ទន្លេសាប", note: "អរគុណដែលបានហូរត្រឡប់វិញរៀងរាល់ឆ្នាំ។" } },
+];
