@@ -61,7 +61,7 @@ html[lang=km] #card .note{font-size:16px;line-height:1.9}
 #card .next{margin-top:10px}
 #bar{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2}
 body.noting #bar{bottom:auto;top:calc(92px + env(safe-area-inset-top))}
-#stats{position:fixed;left:8px;top:calc(92px + env(safe-area-inset-top));max-width:calc(100vw - 16px);pointer-events:none;z-index:4;font:12px/1.5 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.7);padding:6px 8px;border-radius:8px;white-space:pre}
+#stats{position:fixed;left:8px;top:calc(146px + env(safe-area-inset-top));max-width:calc(100vw - 16px);pointer-events:none;z-index:4;font:12px/1.5 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.7);padding:6px 8px;border-radius:8px;white-space:pre}
 #toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);background:#eef1ff;color:#0b1030;border-radius:999px;padding:8px 16px;font-size:14px;z-index:5}
 @media (min-width:760px){.panel{left:auto;right:32px;bottom:32px;width:420px}#intro{left:32px;right:auto;text-align:left}#intro .row{justify-content:flex-start}}
 body.card-only header,body.card-only .tags,body.card-only #bar,body.card-only .panel{display:none}
@@ -169,6 +169,10 @@ function card() {
   $("next").hidden = !(touring && reduced());
 }
 function begin() { if (began) return; began = true; $("intro").hidden = true; $("bar").hidden = false; card(); }
+function restore() {
+  document.body.classList.remove("words");
+  $("words").hidden = true; $("world").hidden = false; $("intro").hidden = began; $("bar").hidden = !began; card();
+}
 function fallback() {
   document.body.classList.add("words");
   $("words").hidden = false; $("world").hidden = true; $("intro").hidden = true; $("card").hidden = true; $("bar").hidden = true;
@@ -190,10 +194,10 @@ addEventListener("keydown", e => { if (e.code === "Escape" && noteId) walk?.clos
 paint();
 try {
   if (q.has("nogl")) throw new Error("asked for the words page");
-  const { mount } = await import("./walk/world.js?v=dcf22954");
+  const { mount } = await import("./walk/world.js?v=b54f107e");
   walk = mount($("world"), { things: THINGS, reduced: reduced(),
     onNote: id => { noteId = id; card(); }, onTour: on => { touring = on; $("tour").textContent = on ? W[lang].stop : W[lang].tour; card(); },
-    onMove: begin, onLost: fallback });
+    onMove: begin, onLost: fallback, onRestored: restore });
   still.addEventListener("change", () => walk.setReduced(reduced()));
   if (q.get("at") && walk.place(q.get("at"))) begin();
   if (q.has("tour")) { begin(); walk.tourStart(); }
@@ -207,7 +211,7 @@ try {
       $("stats").textContent = `${s.fps} frames/s · ${s.calls} draws · ${Math.round(s.triangles / 1000)}k triangles\n${s.width}×${s.height} (ratio ${s.ratio}) · ready in ${ready} ms · ${(bytes / 1024).toFixed(0)} KB`;
     }, 500);
   }
-  if (q.has("selftest")) (await import("./walk/selftest.js?v=f79c088b")).run(walk, THINGS);
+  if (q.has("selftest")) (await import("./walk/selftest.js?v=a82d2876")).run(walk, THINGS);
 } catch (e) {
   console.warn(e);
   fallback();

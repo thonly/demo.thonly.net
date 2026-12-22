@@ -11,7 +11,7 @@ const EYE = 1.6, WALK = 2.2, TOUR = 1.5, READ_SECONDS = 8;
 // Capsules [from, to, half-width]. The first ones are also the path graph the walker routes along.
 const NODES = [[0, 1], [0, -6], [0, -12], [0, -18], [0, -23], [0, -29], [5, -29], [0, -34], [0, -38], [0, -42], [5, -46], [10.2, -50.2]];
 const EDGES = [[0, 1, .9], [1, 2, .9], [2, 3, .9], [3, 4, .9], [4, 5, .9], [5, 6, .9], [5, 7, .9], [7, 8, .9], [8, 9, .9], [9, 10, .9], [10, 11, .9]];
-const EXTRA = [[[0, -36.4], [0, -39.8], 2.2]];                       // the sala floor
+const EXTRA = [[[0, -37.5], [0, -38.5], 2.2]];                       // the sala floor
 const CAPS = EDGES.map(([a, b, w]) => [NODES[a], NODES[b], w]).concat(EXTRA);
 
 function onSegment(p, a, b) {
@@ -41,7 +41,10 @@ function nearestEdge(p) {
 /** Waypoints from `from` to `to` along the path, so a tap far away never walks into the water. */
 export function route(from, to) {
     const goal = clamp(to), a = nearestEdge(from), b = nearestEdge(goal);
-    if (a.k === b.k) return [goal];
+    // On a wide floor (the sala) a straight line to the next corner can cross water: go by way of the center line.
+    const wide = (p, e) => Math.hypot(p[0] - e.pt[0], p[1] - e.pt[1]) > EDGES[e.k][2];
+    const first = wide(from, a) ? [a.pt] : [], last = wide(goal, b) ? [b.pt, goal] : [goal];
+    if (a.k === b.k) return [...first, ...last];
     const starts = EDGES[a.k].slice(0, 2), ends = EDGES[b.k].slice(0, 2);
     const prev = new Map(starts.map(n => [n, null])), queue = [...starts];
     while (queue.length) {
@@ -55,7 +58,7 @@ export function route(from, to) {
     const ways = ends.map(end => {
         const w = [];
         for (let n = end; n !== null; n = prev.get(n)) w.unshift(NODES[n]);
-        return [...w, goal];
+        return [...first, ...w, ...last];
     });
     return ways.sort((u, v) => len(u) - len(v))[0];
 }
@@ -109,16 +112,15 @@ function ground(scene) {
     for (const [a, b, w] of EDGES.map(([i, j, hw]) => [NODES[i], NODES[j], hw])) {
         const len = Math.hypot(b[0] - a[0], b[1] - a[1]), half = w + .18;
         const bar = mesh(box(half * 2, .3, len), mud, (a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, scene);
-        bar.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]);
-        mesh(cyl(half, half, .3, 16), mud, a[0], 0, a[1], scene);
-        mesh(cyl(half, half, .3, 16), mud, b[0], 0, b[1], scene);
+        bar.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); bar.userData.ground = true;
+        for (const [x, z] of [a, b]) mesh(cyl(half, half, .3, 16), mud, x, 0, z, scene).userData.ground = true;
     }
-    mesh(cyl(1.9, 2.3, .34, 20), mud, 7.4, 0, -29, scene);             // the tree's mound
+    mesh(cyl(1.9, 2.3, .34, 20), mud, 7.4, 0, -29, scene).userData.ground = true;             // the tree's mound
 }
 function sala(scene, glow) {
     const g = new THREE.Group(); g.position.set(0, 0, -38); scene.add(g);
     const wood = mat(C.wood), dark = mat(C.woodDark);
-    mesh(box(6.2, .16, 5.4), wood, 0, .37, 0, g);
+    mesh(box(6.2, .16, 5.4), wood, 0, .37, 0, g).userData.ground = true;
     for (const x of [-2.9, 0, 2.9]) for (const z of [-2.5, 2.5]) {
         mesh(cyl(.12, .14, .6), dark, x, .06, z, g);
         if (x) mesh(cyl(.08, .1, 2.6), wood, x, 1.75, z, g);
@@ -212,12 +214,13 @@ function faraway(scene, glow) {
 }
 
 // ------------------------------------------------------------ the walker
-export function mount(el, { things: THINGS, reduced = false, onNote = () => {}, onTour = () => {}, onMove = () => {}, onLost = () => {} }) {
+export function mount(el, { things: THINGS, reduced = false, onNote = () => {}, onTour = () => {}, onMove = () => {}, onLost = () => {}, onRestored = () => {} }) {
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });   // throws without WebGL
     const ratio = Math.min(devicePixelRatio || 1, 2);
     renderer.setPixelRatio(ratio);
     el.appendChild(renderer.domElement);
     renderer.domElement.addEventListener("webglcontextlost", e => { e.preventDefault(); onLost(); });
+    renderer.domElement.addEventListener("webglcontextrestored", () => onRestored());
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x1a2855, .011);
@@ -258,7 +261,7 @@ export function mount(el, { things: THINGS, reduced = false, onNote = () => {}, 
 
     // ---- state
     const s = { x: 0, z: 0, yaw: 0, pitch: -.05, y: floorAt(0, 0) + EYE, path: [], keys: new Set(), note: null, closed: null,
-        tour: null, clock: 0, pulse: { id: null, t: 9 }, look: null, moved: false };
+        tour: null, clock: 0, pulse: { id: null, t: 9 }, face: null };
 
     const angle = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
     const aim = t => {                                       // where to look so the thing sits above the note card
@@ -294,11 +297,12 @@ export function mount(el, { things: THINGS, reduced = false, onNote = () => {}, 
     function tourStart() {                                    // from the start, or from whichever thing is nearest
         let i = 0, bd = Infinity;
         if (Math.hypot(s.x, s.z) > 2.5) THINGS.forEach((t, k) => { const d = Math.hypot(t.stand[0] - s.x, t.stand[1] - s.z); if (d < bd) { bd = d; i = k; } });
-        goStop(i);
+        if (i === THINGS.length - 1) { i = 0; s.x = 0; s.z = 0; s.yaw = 0; s.pitch = -.05; s.note = null; onNote(null); }   // nothing lies beyond: begin again
+        s.face = null; goStop(i);
     }
     function tourNext() { if (s.tour) s.tour.i + 1 < THINGS.length ? goStop(s.tour.i + 1) : tourStop(); }
     function tourStop() { if (s.tour) { s.tour = null; s.path = []; onTour(false); } }
-    function takeOver() { tourStop(); s.look = null; }
+    function takeOver() { tourStop(); s.face = null; }
 
     function moveTo(x, z) {
         const [cx, cz] = clamp([x, z]), d = Math.hypot(cx - s.x, cz - s.z);
@@ -332,6 +336,11 @@ export function mount(el, { things: THINGS, reduced = false, onNote = () => {}, 
             s.tour.wait += dt;
             if (s.tour.wait > READ_SECONDS) tourNext();
         }
+        if (s.face && !s.path.length) {                                             // arrived at a tapped thing: turn to it
+            const want = aim(s.face), e = Math.min(1, dt * 3), off = angle(s.yaw, want.yaw);
+            s.yaw += off * e; s.pitch += (want.pitch - s.pitch) * e;
+            if (Math.abs(off) < .02) s.face = null;
+        }
         const y = floorAt(s.x, s.z) + EYE;
         s.y += (y - s.y) * Math.min(1, dt * 8);
         proximity();
@@ -357,11 +366,33 @@ export function mount(el, { things: THINGS, reduced = false, onNote = () => {}, 
         renderer.render(scene, camera);
     }
 
+    const solid = [];
+    scene.traverse(o => { if (o.userData.ground) solid.push(o); });
+    const down3 = new THREE.Raycaster();
+
     // ---- input
     const ray = new THREE.Raycaster(), floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.15);
+    function thingAt(cx, cy, r) {                            // the nearby thing under the finger, if any
+        let best = null, bd = 1;
+        for (const t of THINGS) {
+            const far = Math.hypot(t.at[0] - s.x, t.at[1] - s.z), v = new THREE.Vector3(t.at[0], t.y, t.at[1]).project(camera);
+            if (far > 12 || v.z > 1) continue;
+            const reach = Math.max(44, Math.min(120, t.size / 2 / Math.max(far, 1) * r.height / 2 / Math.tan(camera.fov * Math.PI / 360)));
+            const d = Math.hypot(r.left + (v.x + 1) / 2 * r.width - cx, r.top + (1 - v.y) / 2 * r.height - cy) / reach;
+            if (d < bd) { bd = d; best = t; }
+        }
+        return best;
+    }
     function tap(cx, cy) {
         const r = renderer.domElement.getBoundingClientRect(), hit = new THREE.Vector3();
         draw();
+        const thing = thingAt(cx, cy, r);
+        if (thing) {
+            takeOver(); s.closed = null;
+            if (reduced) { [s.x, s.z] = clamp(thing.stand); s.path = []; Object.assign(s, aim(thing)); }
+            else { s.path = route([s.x, s.z], thing.stand); s.face = thing; }
+            onMove(); return;
+        }
         ray.setFromCamera(new THREE.Vector2((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1), camera);
         let to = ray.ray.intersectPlane(floor, hit) && hit.distanceTo(camera.position) < 40 ? [hit.x, hit.z]
             : [s.x + ray.ray.direction.x * 5, s.z + ray.ray.direction.z * 5];                            // a tap on the sky walks that way
@@ -427,6 +458,10 @@ export function mount(el, { things: THINGS, reduced = false, onNote = () => {}, 
         close() { if (s.note) { s.closed = s.note; s.pulse.id = null; setNote(null); if (reduced) tourStop(); } },   // no Next button left, so end the tour
         place(id) { const t = THINGS.find(x => x.id === id); if (!t) return false; [s.x, s.z] = clamp(t.stand); s.y = floorAt(s.x, s.z) + EYE; Object.assign(s, aim(t)); return true; },
         walkTo(x, z) { s.path = route([s.x, s.z], [x, z]); },
+        screenOf(id) { draw(); const t = THINGS.find(x => x.id === id), v = new THREE.Vector3(t.at[0], t.y, t.at[1]).project(camera), r = canvas.getBoundingClientRect();
+            return v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1 ? [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height] : null; },
+        onGround(x, z) { scene.updateMatrixWorld(); down3.set(new THREE.Vector3(x, 6, z), new THREE.Vector3(0, -1, 0)); return down3.intersectObjects(solid, false).length > 0; },
+        gl: () => renderer.getContext(),
         stats() {
             const ms = times.reduce((a, b) => a + b, 0) / (times.length || 1);
             return { fps: times.length ? Math.round(1000 / ms) : 0, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
