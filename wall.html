@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="site.webmanifest">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="googlebot" content="noindex,nofollow">
+<meta name="bingbot" content="noindex,nofollow">
+<meta name="slurp" content="noindex,nofollow">
+<meta name="yandex" content="noindex,nofollow">
+<title>thonly.net: the wall</title>
+<meta name="theme-color" content="#0369a1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#fcfbfe; --surface:#f4f1fb; --surface-2:#ebe7f5;
+    --line:rgba(20,16,30,0.12); --line-strong:rgba(20,16,30,0.28);
+    --ink:#16141c; --ink-dim:#5b5766; --ink-faint:#8b8796;
+    --accent:#0369a1; --accent-soft:#075985; --accent-ink:#fff;
+    --accent-wash:rgba(16,100,48,.10); --accent-edge:rgba(16,100,48,.25);
+    --font-display:"Newsreader",Georgia,serif;
+    --font-text:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
+    --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#0a0a0f; --surface:#17171d; --surface-2:#1f1f27;
+    --line:rgba(255,255,255,0.08); --line-strong:rgba(255,255,255,0.18);
+    --ink:#f5f5f7; --ink-dim:#9b9ba5; --ink-faint:#6b6b76;
+    --accent:#7cc4ec; --accent-soft:#bae6fd; --accent-ink:#0a0a0f;
+    --accent-wash:rgba(63,165,100,.14); --accent-edge:rgba(63,165,100,.32);
+  }}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--surface-2);
+       color:var(--ink);font-family:var(--font-text)}
+  header{position:fixed;inset:0 0 auto 0;z-index:5;display:flex;align-items:center;gap:14px;
+       flex-wrap:wrap;padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .home{font-family:var(--font-display);font-size:1.05rem;font-weight:600;color:inherit;text-decoration:none}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;
+       border:1px solid var(--line-strong);background:transparent;color:var(--ink-dim);
+       border-radius:999px;padding:6px 12px;cursor:pointer;min-height:32px}
+  .tab[aria-pressed="true"]{background:var(--accent-wash);border-color:var(--accent-edge);color:var(--accent-soft)}
+  .tab .n{opacity:.55;margin-left:3px}
+  .zoom{margin-left:auto;display:flex;gap:6px;align-items:center}
+  .zoom button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line-strong);
+       background:transparent;color:var(--ink);font-size:1rem;cursor:pointer}
+  .zoom .fit{width:auto;padding:0 13px;font-family:var(--font-mono);font-size:.72rem}
+  #stage{position:fixed;inset:0;top:0;overflow:hidden;cursor:grab;touch-action:none}
+  #stage.drag{cursor:grabbing}
+  #world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+  /* NO overflow:hidden here — it clips the caption, which sits above the frame.
+     The iframe does its own corner clipping instead. */
+  .frame{position:absolute;display:block;text-decoration:none;color:inherit;
+       background:var(--bg);border:1px solid var(--line);border-radius:10px;
+       box-shadow:0 8px 28px rgba(20,16,30,.10)}
+  /* A caption wraps to its own frame's width and grows UPWARD from the frame's top,
+     so a long title can never run across the next screen's caption. */
+  .frame .cap{position:absolute;left:0;right:0;bottom:100%;margin-bottom:8px;font-family:var(--font-mono);font-size:12px;
+       letter-spacing:.03em;color:var(--ink-dim);
+       line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+  .frame iframe{border:0;display:block;pointer-events:none;background:var(--bg);border-radius:9px}
+  .note{position:absolute;background:#fdf3c7;color:#3b3320;border-radius:8px;padding:12px 14px;
+       font-size:13px;line-height:1.5;box-shadow:0 6px 18px rgba(20,16,30,.14);white-space:pre-wrap}
+  .hint{position:fixed;left:14px;bottom:12px;z-index:5;font-family:var(--font-mono);font-size:.66rem;
+       letter-spacing:.04em;text-transform:uppercase;color:var(--ink-faint);
+       background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+</style>
+<script src="./analytics.js?v=d0e09a73"></script>
+</head>
+<body>
+<header>
+  <a class="home" href="./">&#8592; thonly.net drawings</a>
+  <div class="tabs"><button class="tab" data-page="phone">Phone <span class="n">8</span></button><button class="tab" data-page="desktop">Desktop <span class="n">6</span></button><button class="tab" data-page="words">Words only <span class="n">3</span></button></div>
+  <div class="zoom">
+    <button class="fit" id="fit">Fit</button>
+    <button id="out" aria-label="Zoom out">&#8722;</button>
+    <button id="in" aria-label="Zoom in">+</button>
+  </div>
+</header>
+<div id="stage"><div id="world"><div class="page" data-page="phone" hidden><a class="frame" href="P1.html?v=1d3e65e8" target="_blank" style="left:0px;top:0px;width:390px;height:844px"><span class="cap">1 · Arrive, phone (painterly)</span><iframe data-src="P1.html?v=1d3e65e8" width="390" height="844" loading="lazy" title="1 · Arrive, phone (painterly)" scrolling="no"></iframe></a><a class="frame" href="P2.html?v=32f0c4eb" target="_blank" style="left:470px;top:0px;width:390px;height:844px"><span class="cap">2 · A thing and its note</span><iframe data-src="P2.html?v=32f0c4eb" width="390" height="844" loading="lazy" title="2 · A thing and its note" scrolling="no"></iframe></a><a class="frame" href="P3.html?v=0a1a15de" target="_blank" style="left:940px;top:0px;width:390px;height:844px"><span class="cap">3 · Rise to Earth</span><iframe data-src="P3.html?v=0a1a15de" width="390" height="844" loading="lazy" title="3 · Rise to Earth" scrolling="no"></iframe></a><a class="frame" href="P4.html?v=31488b51" target="_blank" style="left:1410px;top:0px;width:390px;height:844px"><span class="cap">4 · Down at the Tonlé Sap</span><iframe data-src="P4.html?v=31488b51" width="390" height="844" loading="lazy" title="4 · Down at the Tonlé Sap" scrolling="no"></iframe></a><a class="frame" href="P1Km.html?v=d662c0e0" target="_blank" style="left:0px;top:960px;width:390px;height:844px"><span class="cap">1 · Arrive, phone (painterly) (Khmer)</span><iframe data-src="P1Km.html?v=d662c0e0" width="390" height="844" loading="lazy" title="1 · Arrive, phone (painterly) (Khmer)" scrolling="no"></iframe></a><a class="frame" href="P2Km.html?v=ab9a1b8e" target="_blank" style="left:470px;top:960px;width:390px;height:844px"><span class="cap">2 · A thing and its note (Khmer)</span><iframe data-src="P2Km.html?v=ab9a1b8e" width="390" height="844" loading="lazy" title="2 · A thing and its note (Khmer)" scrolling="no"></iframe></a><a class="frame" href="P3Km.html?v=d122aef7" target="_blank" style="left:940px;top:960px;width:390px;height:844px"><span class="cap">3 · Rise to Earth (Khmer)</span><iframe data-src="P3Km.html?v=d122aef7" width="390" height="844" loading="lazy" title="3 · Rise to Earth (Khmer)" scrolling="no"></iframe></a><a class="frame" href="P4Km.html?v=08fca719" target="_blank" style="left:1410px;top:960px;width:390px;height:844px"><span class="cap">4 · Down at the Tonlé Sap (Khmer)</span><iframe data-src="P4Km.html?v=08fca719" width="390" height="844" loading="lazy" title="4 · Down at the Tonlé Sap (Khmer)" scrolling="no"></iframe></a></div><div class="page" data-page="desktop" hidden><a class="frame" href="D1.html?v=a765229b" target="_blank" style="left:0px;top:1940px;width:1280px;height:800px"><span class="cap">5 · Arrive, desktop (stand-in, not yet realistic)</span><iframe data-src="D1.html?v=a765229b" width="1280" height="800" loading="lazy" title="5 · Arrive, desktop (stand-in, not yet realistic)" scrolling="no"></iframe></a><a class="frame" href="D2.html?v=9e37bc1a" target="_blank" style="left:1360px;top:1940px;width:1280px;height:800px"><span class="cap">6 · A thing and its note, desktop (stand-in)</span><iframe data-src="D2.html?v=9e37bc1a" width="1280" height="800" loading="lazy" title="6 · A thing and its note, desktop (stand-in)" scrolling="no"></iframe></a><a class="frame" href="D3.html?v=9b2575f1" target="_blank" style="left:2720px;top:1940px;width:1280px;height:800px"><span class="cap">7 · Rise to Earth, desktop (stand-in)</span><iframe data-src="D3.html?v=9b2575f1" width="1280" height="800" loading="lazy" title="7 · Rise to Earth, desktop (stand-in)" scrolling="no"></iframe></a><a class="frame" href="D1Km.html?v=6df4c085" target="_blank" style="left:0px;top:2860px;width:1280px;height:800px"><span class="cap">5 · Arrive, desktop (stand-in, not yet realistic) (Khmer)</span><iframe data-src="D1Km.html?v=6df4c085" width="1280" height="800" loading="lazy" title="5 · Arrive, desktop (stand-in, not yet realistic) (Khmer)" scrolling="no"></iframe></a><a class="frame" href="D2Km.html?v=25745bad" target="_blank" style="left:1360px;top:2860px;width:1280px;height:800px"><span class="cap">6 · A thing and its note, desktop (stand-in) (Khmer)</span><iframe data-src="D2Km.html?v=25745bad" width="1280" height="800" loading="lazy" title="6 · A thing and its note, desktop (stand-in) (Khmer)" scrolling="no"></iframe></a><a class="frame" href="D3Km.html?v=6e61e10e" target="_blank" style="left:2720px;top:2860px;width:1280px;height:800px"><span class="cap">7 · Rise to Earth, desktop (stand-in) (Khmer)</span><iframe data-src="D3Km.html?v=6e61e10e" width="1280" height="800" loading="lazy" title="7 · Rise to Earth, desktop (stand-in) (Khmer)" scrolling="no"></iframe></a><div class="note" style="left:4080px;top:1940px;width:300px">These are a smoother stand-in. The realistic desktop look is not drawn yet.</div></div><div class="page" data-page="words" hidden><a class="frame" href="W1.html?v=d27c2682" target="_blank" style="left:0px;top:3780px;width:390px;height:780px"><span class="cap">8 · The words beside the world (no 3D)</span><iframe data-src="W1.html?v=d27c2682" width="390" height="780" loading="lazy" title="8 · The words beside the world (no 3D)" scrolling="no"></iframe></a><a class="frame" href="W1Dark.html?v=1688f9e0" target="_blank" style="left:470px;top:3780px;width:390px;height:780px"><span class="cap">8 · The words beside the world, dark</span><iframe data-src="W1Dark.html?v=1688f9e0" width="390" height="780" loading="lazy" title="8 · The words beside the world, dark" scrolling="no"></iframe></a><a class="frame" href="W1Km.html?v=33928159" target="_blank" style="left:940px;top:3780px;width:390px;height:780px"><span class="cap">8 · The words beside the world (Khmer)</span><iframe data-src="W1Km.html?v=33928159" width="390" height="780" loading="lazy" title="8 · The words beside the world (Khmer)" scrolling="no"></iframe></a></div></div></div>
+<p class="hint">Drag to pan &#183; scroll or pinch to zoom &#183; tap a screen to open it</p>
+<script>
+(function(){
+  var stage=document.getElementById('stage'), world=document.getElementById('world');
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  var s=1, tx=0, ty=0, active=null;
+  function apply(){ world.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')'; }
+  function head(){ return document.querySelector('header').offsetHeight; }
+  function boxOf(page){
+    var els=[].slice.call(page.children), b={x1:1e9,y1:1e9,x2:-1e9,y2:-1e9};
+    els.forEach(function(el){
+      var x=parseFloat(el.style.left)||0, y=parseFloat(el.style.top)||0;
+      var w=parseFloat(el.style.width)||240, h=parseFloat(el.style.height)||el.offsetHeight||120;
+      b.x1=Math.min(b.x1,x); var cap=el.querySelector('.cap'); b.y1=Math.min(b.y1,y-(cap?cap.offsetHeight+10:30)); b.x2=Math.max(b.x2,x+w); b.y2=Math.max(b.y2,y+h);
+    });
+    return b;
+  }
+  function fit(){
+    if(!active) return;
+    var b=boxOf(active), pad=48, top=head();
+    var vw=window.innerWidth-pad*2, vh=window.innerHeight-top-pad*2;
+    s=Math.min(vw/Math.max(1,b.x2-b.x1), vh/Math.max(1,b.y2-b.y1), 1);
+    tx=pad-b.x1*s + Math.max(0,(vw-(b.x2-b.x1)*s))/2;
+    ty=top+pad-b.y1*s;
+    apply();
+  }
+  function show(id){
+    [].slice.call(document.querySelectorAll('.page')).forEach(function(p){
+      var on=p.getAttribute('data-page')===id; p.hidden=!on; if(on) active=p;
+    });
+    tabs.forEach(function(t){ t.setAttribute('aria-pressed', String(t.getAttribute('data-page')===id)); });
+    // load this page's frames once it is shown
+    [].slice.call(active.querySelectorAll('iframe[data-src]')).forEach(function(f){
+      f.src=f.getAttribute('data-src'); f.removeAttribute('data-src');
+    });
+    fit();
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ show(t.getAttribute('data-page')); }); });
+  document.getElementById('fit').addEventListener('click', fit);
+  function zoomAt(f, cx, cy){
+    var ns=Math.min(3, Math.max(0.06, s*f));
+    tx=cx-(cx-tx)*(ns/s); ty=cy-(cy-ty)*(ns/s); s=ns; apply();
+  }
+  document.getElementById('in').addEventListener('click', function(){ zoomAt(1.25, innerWidth/2, innerHeight/2); });
+  document.getElementById('out').addEventListener('click', function(){ zoomAt(0.8, innerWidth/2, innerHeight/2); });
+  stage.addEventListener('wheel', function(e){
+    e.preventDefault();
+    if(e.ctrlKey||e.metaKey) zoomAt(Math.pow(0.995,e.deltaY), e.clientX, e.clientY);
+    else { tx-=e.deltaX; ty-=e.deltaY; apply(); }
+  }, {passive:false});
+  var pts={}, last=null, moved=false;
+  stage.addEventListener('pointerdown', function(e){
+    pts[e.pointerId]={x:e.clientX,y:e.clientY}; moved=false;
+    stage.setPointerCapture(e.pointerId); stage.classList.add('drag');
+  });
+  stage.addEventListener('pointermove', function(e){
+    if(!pts[e.pointerId]) return;
+    var ids=Object.keys(pts);
+    var prev=pts[e.pointerId]; pts[e.pointerId]={x:e.clientX,y:e.clientY};
+    if(ids.length===1){
+      tx+=e.clientX-prev.x; ty+=e.clientY-prev.y;
+      if(Math.abs(e.clientX-prev.x)+Math.abs(e.clientY-prev.y)>2) moved=true;
+      apply();
+    } else if(ids.length===2){
+      var a=pts[ids[0]], b=pts[ids[1]];
+      var dist=Math.hypot(a.x-b.x,a.y-b.y);
+      if(last) zoomAt(dist/last, (a.x+b.x)/2, (a.y+b.y)/2);
+      last=dist; moved=true;
+    }
+  });
+  function up(e){ delete pts[e.pointerId]; if(!Object.keys(pts).length){ last=null; stage.classList.remove('drag'); } }
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  // a pan must not count as a tap on a frame
+  stage.addEventListener('click', function(e){ if(moved){ e.preventDefault(); e.stopPropagation(); } }, true);
+  window.addEventListener('resize', fit);
+  show(tabs[0].getAttribute('data-page'));
+})();
+</script>
+</body>
+</html>

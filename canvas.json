@@ -1,0 +1,180 @@
+{
+ "pages": [
+  {
+   "id": "phone",
+   "name": "Phone"
+  },
+  {
+   "id": "desktop",
+   "name": "Desktop"
+  },
+  {
+   "id": "words",
+   "name": "Words only"
+  }
+ ],
+ "artboards": [
+  {
+   "file": "P1.html",
+   "title": "1 · Arrive, phone (painterly)",
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone"
+  },
+  {
+   "file": "P2.html",
+   "title": "2 · A thing and its note",
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone"
+  },
+  {
+   "file": "P3.html",
+   "title": "3 · Rise to Earth",
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone"
+  },
+  {
+   "file": "P4.html",
+   "title": "4 · Down at the Tonlé Sap",
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "page": "phone"
+  },
+  {
+   "file": "P1Km.html",
+   "title": "1 · Arrive, phone (painterly) (Khmer)",
+   "x": 0,
+   "y": 960,
+   "w": 390,
+   "h": 844,
+   "page": "phone"
+  },
+  {
+   "file": "P2Km.html",
+   "title": "2 · A thing and its note (Khmer)",
+   "x": 470,
+   "y": 960,
+   "w": 390,
+   "h": 844,
+   "page": "phone"
+  },
+  {
+   "file": "P3Km.html",
+   "title": "3 · Rise to Earth (Khmer)",
+   "x": 940,
+   "y": 960,
+   "w": 390,
+   "h": 844,
+   "page": "phone"
+  },
+  {
+   "file": "P4Km.html",
+   "title": "4 · Down at the Tonlé Sap (Khmer)",
+   "x": 1410,
+   "y": 960,
+   "w": 390,
+   "h": 844,
+   "page": "phone"
+  },
+  {
+   "file": "D1.html",
+   "title": "5 · Arrive, desktop (stand-in, not yet realistic)",
+   "x": 0,
+   "y": 1940,
+   "w": 1280,
+   "h": 800,
+   "page": "desktop"
+  },
+  {
+   "file": "D2.html",
+   "title": "6 · A thing and its note, desktop (stand-in)",
+   "x": 1360,
+   "y": 1940,
+   "w": 1280,
+   "h": 800,
+   "page": "desktop"
+  },
+  {
+   "file": "D3.html",
+   "title": "7 · Rise to Earth, desktop (stand-in)",
+   "x": 2720,
+   "y": 1940,
+   "w": 1280,
+   "h": 800,
+   "page": "desktop"
+  },
+  {
+   "file": "D1Km.html",
+   "title": "5 · Arrive, desktop (stand-in, not yet realistic) (Khmer)",
+   "x": 0,
+   "y": 2860,
+   "w": 1280,
+   "h": 800,
+   "page": "desktop"
+  },
+  {
+   "file": "D2Km.html",
+   "title": "6 · A thing and its note, desktop (stand-in) (Khmer)",
+   "x": 1360,
+   "y": 2860,
+   "w": 1280,
+   "h": 800,
+   "page": "desktop"
+  },
+  {
+   "file": "D3Km.html",
+   "title": "7 · Rise to Earth, desktop (stand-in) (Khmer)",
+   "x": 2720,
+   "y": 2860,
+   "w": 1280,
+   "h": 800,
+   "page": "desktop"
+  },
+  {
+   "file": "W1.html",
+   "title": "8 · The words beside the world (no 3D)",
+   "x": 0,
+   "y": 3780,
+   "w": 390,
+   "h": 780,
+   "page": "words"
+  },
+  {
+   "file": "W1Dark.html",
+   "title": "8 · The words beside the world, dark",
+   "x": 470,
+   "y": 3780,
+   "w": 390,
+   "h": 780,
+   "page": "words"
+  },
+  {
+   "file": "W1Km.html",
+   "title": "8 · The words beside the world (Khmer)",
+   "x": 940,
+   "y": 3780,
+   "w": 390,
+   "h": 780,
+   "page": "words"
+  }
+ ],
+ "annotations": [
+  {
+   "page": "desktop",
+   "x": 4080,
+   "y": 1940,
+   "w": 300,
+   "text": "These are a smoother stand-in. The realistic desktop look is not drawn yet."
+  }
+ ]
+}
