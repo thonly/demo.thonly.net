@@ -72,13 +72,17 @@ function mesh(geo, material, x = 0, y = 0, z = 0, parent) {
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const cyl = (a, b, h, n = 8) => new THREE.CylinderGeometry(a, b, h, n);
 
-function glowTexture() {
-    const c = document.createElement("canvas"); c.width = c.height = 64;
-    const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.35, "rgba(255,255,255,.35)"); r.addColorStop(1, "rgba(255,255,255,0)");
-    g.fillStyle = r; g.fillRect(0, 0, 64, 64);
-    return new THREE.CanvasTexture(c);
+// White, with the alpha worked out here. A 2D canvas is not used: on a real iPhone its pixels came back speckled with color.
+function softTexture(alpha, size = 64) {
+    const data = new Uint8Array(size * size * 4).fill(255);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++)
+        data[(y * size + x) * 4 + 3] = Math.round(255 * alpha(Math.hypot(x + .5 - size / 2, y + .5 - size / 2) / (size / 2)));
+    const t = new THREE.DataTexture(data, size, size);
+    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+    return t;
 }
+const glowAlpha = r => r < .35 ? 1 - r / .35 * .65 : Math.max(0, .35 * (1 - (r - .35) / .65));
+const discAlpha = r => Math.max(0, Math.min(1, (.94 - r) * 32 + .5));
 const GLSL_COLOR = h => { const c = new THREE.Color(h).convertLinearToSRGB(); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`; };
 const MOON = new THREE.Vector3(.2, .34, -.92).normalize();
 
@@ -202,7 +206,7 @@ function faraway(scene, glow) {
     }
     const flooded = mat(0x123a3c, { flatShading: true }), blob = new THREE.IcosahedronGeometry(1, 0);
     for (const [x, z, r] of [[17, -47, 1.3], [19.5, -51, 1.7], [18, -55, 1.2], [15, -58, 1.5], [10, -60, 1.1], [6, -57, 1.4], [3, -61, 1], [22, -56, 1.9], [13, -66, 1.6], [24, -45, 1.4]])
-        mesh(blob, flooded, x, r * .55, z, scene).scale.set(r, r * .7, r);
+        mesh(blob, flooded, x, r * .2, z, scene).scale.set(r, r * .7, r);
     const trunk = mat(0x0a1030), crown = new THREE.ConeGeometry(.34, 3.2, 4);
     for (const [x, z] of [[-22, -46], [-27, -56], [19, -20], [25, -40], [31, -63], [-16, -78], [12, -88], [-35, -12]]) {
         mesh(cyl(.22, .4, 8, 6), trunk, x, 4, z, scene);
@@ -226,7 +230,7 @@ export function mount(el, { things: THINGS, reduced = false, onNote = () => {}, 
     scene.fog = new THREE.FogExp2(0x1a2855, .011);
     const camera = new THREE.PerspectiveCamera(60, 1, .05, 400);
     camera.rotation.order = "YXZ";
-    const tex = glowTexture();
+    const tex = softTexture(glowAlpha);
     const glow = (color, size, x, y, z, opacity) => {
         const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }));
         s.position.set(x, y, z); s.scale.setScalar(size); return s;
@@ -241,9 +245,7 @@ export function mount(el, { things: THINGS, reduced = false, onNote = () => {}, 
     const starPoints = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(stars, 3)),
         new THREE.PointsMaterial({ color: 0xdfe6ff, map: tex, transparent: true, depthWrite: false, size: 5 * ratio, sizeAttenuation: false, fog: false }));
     const moon = new THREE.Group(), disc = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0xfbf3d2, fog: false, transparent: true }));
-    const dc = document.createElement("canvas"); dc.width = dc.height = 64;
-    const dg = dc.getContext("2d"); dg.fillStyle = "#fff"; dg.beginPath(); dg.arc(32, 32, 30, 0, 7); dg.fill();
-    disc.material.map = new THREE.CanvasTexture(dc); disc.scale.setScalar(8);
+    disc.material.map = softTexture(discAlpha); disc.scale.setScalar(8);
     const halo = glow(0xfbf3d2, 34, 0, 0, 0, .35); halo.material.fog = false;
     moon.add(halo, disc); scene.add(starPoints, moon);
 
@@ -359,7 +361,8 @@ export function mount(el, { things: THINGS, reduced = false, onNote = () => {}, 
             const k = !reduced && id === p.id && p.t < 1.2 ? Math.sin(p.t / 1.2 * Math.PI) : 0;
             const thing = THINGS.find(x => x.id === id), size = (thing.size > 2 ? 2.2 : 1.1) * (1 + k * .9);
             marks[id].scale.setScalar(size); marks[id].material.opacity = .28 + k * .35;
-            marks[id].position.y = Math.max(thing.y, size * .5);             // never dips under the water
+            const dx = thing.at[0] - s.x, dz = thing.at[1] - s.z, back = .35 / Math.max(.001, Math.hypot(dx, dz));
+            marks[id].position.set(thing.at[0] + dx * back, Math.max(thing.y, size * .5), thing.at[1] + dz * back);   // never under the water
         }
         const fish = objs.fish.getObjectByName("swim");
         fish.position.set(Math.cos(t * .5) * .5, 0, Math.sin(t * .5) * .35); fish.rotation.y = -t * .5 - Math.PI / 2;

@@ -146,12 +146,14 @@ let lang = q.get("lang") || store.get() || ((navigator.language || "").startsWit
 if (!W[lang]) lang = "en";
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const reduced = () => q.has("still") || still.matches;
-let walk = null, noteId = null, touring = false, began = false;
+let walk = null, noteId = null, touring = false, began = false, fps = 0;
+function draft() { document.querySelector('.tags [data-t="rough"]').textContent = W[lang].rough + (fps ? ` · ${fps} fps` : ""); }
 
 function paint() {
   const t = W[lang];
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t[e.dataset.t]; e.hidden = !t[e.dataset.t] || (e.id === "next" && !(touring && reduced())); });
+  draft();
   $("lang").textContent = t.other;
   $("share").setAttribute("aria-label", t.share); $("close").setAttribute("aria-label", t.close);
   $("hint").textContent = matchMedia("(pointer: coarse)").matches ? t.touch : t.keys;
@@ -194,7 +196,7 @@ addEventListener("keydown", e => { if (e.code === "Escape" && noteId) walk?.clos
 paint();
 try {
   if (q.has("nogl")) throw new Error("asked for the words page");
-  const { mount } = await import("./walk/world.js?v=b54f107e");
+  const { mount } = await import("./walk/world.js?v=c895ccd8");
   walk = mount($("world"), { things: THINGS, reduced: reduced(),
     onNote: id => { noteId = id; card(); }, onTour: on => { touring = on; $("tour").textContent = on ? W[lang].stop : W[lang].tour; card(); },
     onMove: begin, onLost: fallback, onRestored: restore });
@@ -203,6 +205,7 @@ try {
   if (q.has("tour")) { begin(); walk.tourStart(); }
   if (q.has("card")) document.body.classList.add("card-only");
   window.__walk = walk;
+  setInterval(() => { fps = walk.stats().fps; draft(); }, 1000);
   if (q.has("stats")) {
     const ready = Math.round(performance.now());
     $("stats").hidden = false;
@@ -211,7 +214,7 @@ try {
       $("stats").textContent = `${s.fps} frames/s · ${s.calls} draws · ${Math.round(s.triangles / 1000)}k triangles\n${s.width}×${s.height} (ratio ${s.ratio}) · ready in ${ready} ms · ${(bytes / 1024).toFixed(0)} KB`;
     }, 500);
   }
-  if (q.has("selftest")) (await import("./walk/selftest.js?v=a82d2876")).run(walk, THINGS);
+  if (q.has("selftest")) (await import("./walk/selftest.js?v=0c73f8c2")).run(walk, THINGS);
 } catch (e) {
   console.warn(e);
   fallback();
