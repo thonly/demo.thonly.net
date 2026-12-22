@@ -11,12 +11,14 @@ def v(p): return hashlib.sha256(io.open(os.path.join(HERE, p), "rb").read()).hex
 def write(p, s): io.open(os.path.join(HERE, p), "w", encoding="utf-8").write(s)
 
 # selftest.js and world.js must import the SAME world.js URL, or the browser loads two copies.
-st = re.sub(r'from "\./world\.js(\?v=[0-9a-f]+)?"', 'from "./world.js?v=%s"' % v("walk/world.js"), read("walk/selftest.js"))
-write("walk/selftest.js", st)
+def restamp(path, name):
+    write(path, re.sub(r'from "\./%s\.js(\?v=[0-9a-f]+)?"' % name, 'from "./%s.js?v=%s"' % (name, v("walk/%s.js" % name)), read(path)))
+restamp("walk/world.js", "paint")          # first: world.js's own stamp includes this one
+restamp("walk/selftest.js", "world")
 
 s = read("walk.html")
 s = s.replace("@TH@", read("brand/th-logo.svg").strip())
-for f in ("things", "world", "selftest"):
+for f in ("things", "world", "selftest", "sound"):
     s, n = re.subn(r'"\./walk/%s\.js(\?v=[0-9a-f]+)?"' % f, '"./walk/%s.js?v=%s"' % (f, v("walk/%s.js" % f)), s)
     assert n == 1, f
 write("walk.html", s)

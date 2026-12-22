@@ -9,19 +9,19 @@
 <meta name="slurp" content="noindex,nofollow">
 <meta name="yandex" content="noindex,nofollow">
 <script src="./analytics.js?v=d0e09a73"></script>
-<title>thonly.net: walk the pond (rough draft)</title>
-<meta name="description" content="A rough version of an imagined world on Indra’s Net, in plain shapes. Walk a pond at night.">
+<title>thonly.net: walk the pond (first paint)</title>
+<meta name="description" content="An early version of an imagined world on Indra’s Net. Walk a painted pond at night.">
 <meta name="theme-color" content="#070b22">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://demo.thonly.net/walk.html">
-<meta property="og:title" content="Walk the pond (rough draft)">
-<meta property="og:description" content="A rough version of an imagined world on Indra’s Net, in plain shapes. It charges nobody.">
-<meta property="og:image" content="https://demo.thonly.net/og-walk.png?v=1">
+<meta property="og:title" content="Walk the pond (first paint)">
+<meta property="og:description" content="An early version of an imagined world on Indra’s Net, with its first paint. It charges nobody.">
+<meta property="og:image" content="https://demo.thonly.net/og-walk.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A pond at night in plain shapes: a path, a village rest house and lit halls far off.">
+<meta property="og:image:alt" content="A painted pond at night: a mud path, a village rest house, lotuses and lit halls far off.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="manifest" href="site.webmanifest">
+<link rel="manifest" href="walk.webmanifest">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Khmer:wght@400;600&display=swap">
@@ -36,7 +36,7 @@ header{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-be
 header>*{pointer-events:auto}
 .brand{display:flex;align-items:center;gap:8px;font:600 18px "Newsreader",serif;text-shadow:0 1px 8px #040718;min-height:44px}
 .right{display:flex;gap:8px}
-button,a.btn{font:500 14px "IBM Plex Sans","Noto Sans Khmer",sans-serif;color:#eef1ff;background:rgba(9,14,40,.62);border:1px solid rgba(210,220,255,.3);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button,a.btn{font:500 14px "IBM Plex Sans","Noto Sans Khmer",sans-serif;color:#eef1ff;background:rgba(9,14,40,.62);border:1px solid rgba(210,220,255,.3);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button.go{background:#ffd48a;color:#1a1438;border-color:#ffd48a;font-weight:600}
 button.ic{width:44px;padding:0}
 .tags{position:fixed;left:12px;top:calc(60px + env(safe-area-inset-top));display:flex;gap:6px;flex-wrap:wrap;z-index:2;pointer-events:none;max-width:calc(100vw - 24px)}
@@ -59,8 +59,9 @@ html[lang=km] #card .note{font-size:16px;line-height:1.9}
 #card .only{font-size:12px;color:#6d6488;border-top:1px solid #e2d6b8;padding-top:8px;margin-top:10px;line-height:1.6}
 #card .x{position:absolute;right:6px;top:6px;width:44px;padding:0;background:none;border:0;color:#6d6488;font-size:24px}
 #card .next{margin-top:10px}
-#bar{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2}
-body.noting #bar{bottom:auto;top:calc(92px + env(safe-area-inset-top))}
+#bar{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2;display:flex;gap:8px}
+.snd svg{width:18px;height:18px}
+body:not(.began) #bar,body.noting #bar{bottom:auto;right:auto;left:12px;top:calc(92px + env(safe-area-inset-top))}   /* left side: the moon hangs on the right */
 #stats{position:fixed;left:8px;top:calc(146px + env(safe-area-inset-top));max-width:calc(100vw - 16px);pointer-events:none;z-index:4;font:12px/1.5 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.7);padding:6px 8px;border-radius:8px;white-space:pre}
 #toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);background:#eef1ff;color:#0b1030;border-radius:999px;padding:8px 16px;font-size:14px;z-index:5}
 @media (min-width:760px){.panel{left:auto;right:32px;bottom:32px;width:420px}#intro{left:32px;right:auto;text-align:left}#intro .row{justify-content:flex-start}}
@@ -108,7 +109,7 @@ body.words .tags,body.words #bar,body.words .panel{display:none}
   <button type="button" class="go next" id="next" data-t="next" hidden></button>
   <p class="only" data-t="only"></p>
 </section>
-<div id="bar" hidden><button type="button" id="tour"></button></div>
+<div id="bar"><button type="button" class="snd"></button><button type="button" id="tour" hidden></button></div>
 <div id="words" hidden><div>
   <span class="chip" data-t="imagined"></span>
   <h1 data-t="title"></h1>
@@ -122,20 +123,21 @@ body.words .tags,body.words #bar,body.words .panel{display:none}
 <pre id="stats" hidden></pre>
 <div id="toast" hidden></div>
 <script type="module">
+import { sound } from "./walk/sound.js?v=fd1d8d29";
 import { THINGS } from "./walk/things.js?v=7d6e8148";
 
 const W = {
- en: { other: "ខ្មែរ", imagined: "Imagined", rough: "Rough draft in plain shapes", kmd: "", title: "An imagined world on Indra’s Net",
+ en: { other: "ខ្មែរ", imagined: "Imagined", rough: "Painting in progress", soundOff: "Sound off", soundOn: "Sound on", kmd: "", title: "An imagined world on Indra’s Net",
    sub: "Walk through one person’s world of thanks.", tour: "Show me around", own: "Walk on my own", stop: "Stop the tour", next: "Next",
    touch: "Drag to look. Tap the ground to walk.", keys: "Drag to look. Walk with W A S D or the arrow keys, or click the ground.",
-   only: "You can read here. Only someone there in person can write.", foot: "A test of walking, not finished art. It charges nobody. Visits are counted without cookies.",
+   only: "You can read here. Only someone there in person can write.", foot: "The starting view is painted first; some things are still plain shapes. It charges nobody. Visits are counted without cookies.",
    nod: "Your device can’t draw the world here. You can still read the essay it comes from, and the notes below.",
    about: "This is a walk through a pond at night, a picture from an essay by Thon Ly. Along the way are things he is thankful for, each with a short note.",
    essay: "Read The Pond at Night", share: "Share this page", close: "Close", copied: "Link copied" },
- km: { other: "English", imagined: "ការស្រមៃ", rough: "សេចក្ដីព្រាងរាងសាមញ្ញ", kmd: "ភាសាខ្មែរព្រាង", title: "ពិភពស្រមៃមួយ លើបណ្ដាញព្រះឥន្ទ្រ",
+ km: { other: "English", imagined: "ការស្រមៃ", rough: "កំពុងគូរ", soundOff: "សំឡេង៖ បិទ", soundOn: "សំឡេង៖ បើក", kmd: "ភាសាខ្មែរព្រាង", title: "ពិភពស្រមៃមួយ លើបណ្ដាញព្រះឥន្ទ្រ",
    sub: "ដើរកាត់ពិភពនៃការអរគុណ របស់មនុស្សម្នាក់។", tour: "នាំខ្ញុំដើរមើល", own: "ដើរដោយខ្លួនឯង", stop: "បញ្ឈប់ការនាំដើរ", next: "បន្ទាប់",
    touch: "អូសដើម្បីមើល។ ចុចលើដី ដើម្បីដើរ។", keys: "អូសដើម្បីមើល។ ដើរដោយគ្រាប់ចុច W A S D ឬគ្រាប់ព្រួញ ឬចុចលើដី។",
-   only: "អ្នកអាចអាននៅទីនេះ។ មានតែអ្នកដែលនៅទីនោះផ្ទាល់ ទើបអាចសរសេរបាន។", foot: "ការសាកល្បងការដើរ មិនទាន់ជាគំនូរពេញលេញទេ។ វាមិនយកលុយពីនរណាឡើយ។ ការចូលមើលត្រូវបានរាប់ដោយគ្មានខូគី។",
+   only: "អ្នកអាចអាននៅទីនេះ។ មានតែអ្នកដែលនៅទីនោះផ្ទាល់ ទើបអាចសរសេរបាន។", foot: "ទិដ្ឋភាពដំបូងត្រូវបានគូរមុនគេ ហើយវត្ថុខ្លះនៅជារាងសាមញ្ញនៅឡើយ។ វាមិនយកលុយពីនរណាឡើយ។ ការចូលមើលត្រូវបានរាប់ដោយគ្មានខូគី។",
    nod: "ឧបករណ៍របស់អ្នកមិនអាចបង្ហាញពិភពនេះបានទេ។ អ្នកនៅតែអាចអានអត្ថបទដើម និងសារខាងក្រោមបាន។",
    about: "នេះជាការដើរកាត់ស្រះមួយនៅពេលយប់ ជារូបភាពមួយពីអត្ថបទរបស់ Thon Ly។ តាមផ្លូវ មានអ្វីៗដែលគាត់ដឹងគុណ ហើយមួយៗមានសារខ្លីមួយ។",
    essay: "អាន The Pond at Night (ជាភាសាអង់គ្លេស)", share: "ចែករំលែកទំព័រនេះ", close: "បិទ", copied: "បានចម្លងតំណ" },
@@ -149,6 +151,14 @@ const reduced = () => q.has("still") || still.matches;
 let walk = null, noteId = null, touring = false, began = false, fps = 0;
 function draft() { document.querySelector('.tags [data-t="rough"]').textContent = W[lang].rough + (fps ? ` · ${fps} fps` : ""); }
 
+const night = sound();
+const speaker = on => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="${on ? "M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" : "M16 9l6 6M22 9l-6 6"}"/></svg>`;
+function speakers() {
+  for (const b of document.querySelectorAll(".snd")) {
+    b.innerHTML = speaker(night.on);
+    b.append(night.on ? W[lang].soundOn : W[lang].soundOff);
+  }
+}
 function paint() {
   const t = W[lang];
   document.documentElement.lang = lang;
@@ -159,6 +169,7 @@ function paint() {
   $("hint").textContent = matchMedia("(pointer: coarse)").matches ? t.touch : t.keys;
   $("tour").textContent = touring ? t.stop : t.tour;
   $("list").replaceChildren(...THINGS.map(x => { const li = document.createElement("li"), b = document.createElement("b"); b.textContent = x[lang].title; li.append(b, document.createElement("br"), x[lang].note); return li; }));
+  speakers();
   card();
 }
 function card() {
@@ -170,10 +181,10 @@ function card() {
   $("ctitle").textContent = x[lang].title; $("cnote").textContent = x[lang].note;
   $("next").hidden = !(touring && reduced());
 }
-function begin() { if (began) return; began = true; $("intro").hidden = true; $("bar").hidden = false; card(); }
+function begin() { if (began) return; began = true; document.body.classList.add("began"); $("intro").hidden = true; $("tour").hidden = false; card(); }
 function restore() {
   document.body.classList.remove("words");
-  $("words").hidden = true; $("world").hidden = false; $("intro").hidden = began; $("bar").hidden = !began; card();
+  $("words").hidden = true; $("world").hidden = false; $("intro").hidden = began; $("bar").hidden = false; card();
 }
 function fallback() {
   document.body.classList.add("words");
@@ -186,6 +197,8 @@ $("share").onclick = async () => {
   try { if (navigator.share) { await navigator.share({ title: document.title, url }); return; } } catch (e) { if (e?.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(url); $("toast").textContent = W[lang].copied; $("toast").hidden = false; setTimeout(() => { $("toast").hidden = true; }, 2200); } catch { prompt("", url); }
 };
+for (const b of document.querySelectorAll(".snd")) b.onclick = () => { night.set(!night.on); speakers(); };
+window.__night = night;
 $("guide").onclick = () => { begin(); walk.tourStart(); };
 $("own").onclick = begin;
 $("tour").onclick = () => { touring ? walk.tourStop() : walk.tourStart(); };
@@ -196,7 +209,7 @@ addEventListener("keydown", e => { if (e.code === "Escape" && noteId) walk?.clos
 paint();
 try {
   if (q.has("nogl")) throw new Error("asked for the words page");
-  const { mount } = await import("./walk/world.js?v=c895ccd8");
+  const { mount } = await import("./walk/world.js?v=bb796adf");
   walk = mount($("world"), { things: THINGS, reduced: reduced(),
     onNote: id => { noteId = id; card(); }, onTour: on => { touring = on; $("tour").textContent = on ? W[lang].stop : W[lang].tour; card(); },
     onMove: begin, onLost: fallback, onRestored: restore });
@@ -214,7 +227,7 @@ try {
       $("stats").textContent = `${s.fps} frames/s · ${s.calls} draws · ${Math.round(s.triangles / 1000)}k triangles\n${s.width}×${s.height} (ratio ${s.ratio}) · ready in ${ready} ms · ${(bytes / 1024).toFixed(0)} KB`;
     }, 500);
   }
-  if (q.has("selftest")) (await import("./walk/selftest.js?v=0c73f8c2")).run(walk, THINGS);
+  if (q.has("selftest")) (await import("./walk/selftest.js?v=2ea421cf")).run(walk, THINGS);
 } catch (e) {
   console.warn(e);
   fallback();

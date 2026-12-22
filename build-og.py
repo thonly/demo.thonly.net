@@ -35,7 +35,7 @@ page = ('<!doctype html><html><head><meta charset="utf-8">'
         '.t{position:absolute;left:56px;bottom:44px;color:#eef1ff;text-shadow:0 2px 18px #040718,0 0 6px #040718;font-family:"IBM Plex Sans",sans-serif;font-size:26px}'
         'h1{font:600 62px/1.12 "Newsreader",serif;margin-bottom:12px}</style></head><body>'
         '<iframe src="http://127.0.0.1:%d/walk.html?card&lang=en" width="1200" height="630"></iframe>'
-        '<div class="t"><h1>Walk the pond</h1>demo.thonly.net \u00b7 rough draft</div></body></html>' % srv.server_port)
+        '<div class="t"><h1>Walk the pond</h1>demo.thonly.net \u00b7 first paint</div></body></html>' % srv.server_port)
 # Headless Chrome sometimes takes the picture before the world has drawn: look for it, retry, and never save a blank card.
 def world_drawn(png):
     spread = subprocess.run(["magick", png, "-crop", "460x220+640+230", "+repage", "-colorspace", "gray", "-format", "%[fx:standard_deviation]", "info:"],
