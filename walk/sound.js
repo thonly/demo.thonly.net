@@ -1,7 +1,7 @@
 // A quiet night at a pond, made in the page: water, crickets, now and then a frog. Nothing to download or license.
 // No steady beat and no swell: events fall at irregular times. It is silent until the visitor turns it on.
 
-export const LEVEL = 3;       // measured offline: about -31 dB average and -16 dB peak, a quiet bed on a phone speaker
+export const LEVEL = 4.4;       // measured offline: a quiet bed; measured through a 500 Hz high-pass too, since a phone speaker plays little below that
 
 function random(seed) { let s = seed % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
@@ -17,18 +17,21 @@ export function night(ctx, out, seed = 5) {
     const chain = (...nodes) => { nodes.reduce((a, b) => (a.connect(b), b)); return nodes[0]; };
 
     // the still water and the air above it
-    const air = gain(.09), bed = source();
+    const air = gain(.065), bed = source();
     chain(bed, filter("lowpass", 520), filter("highpass", 60), air, out);
-    const slow = ctx.createOscillator(), depth = gain(.022);
+    const slow = ctx.createOscillator(), depth = gain(.016);
     slow.frequency.value = .083; chain(slow, depth); depth.connect(air.gain);
-    bed.start(); slow.start();
+    const ripple = gain(.017), rippleDepth = gain(.006), rippler = source();          // the water a phone speaker can play
+    chain(rippler, filter("bandpass", 950, .6), ripple, out);
+    chain(slow, rippleDepth); rippleDepth.connect(ripple.gain);
+    bed.start(); slow.start(); rippler.start(0, 4.1);
 
     // water touching the bank, at no particular time
     const lap = gain(0), lapPan = pan(0), lapper = source();
     chain(lapper, filter("bandpass", 620, 1.4), lap, lapPan, out);
     lapper.start(0, 2.3);
 
-    const crickets = [[4150, -.7, .0085], [4700, .55, .006], [5250, .1, .0035]].map(([frequency, where, level]) => {
+    const crickets = [[4150, -.7, .018], [4700, .55, .013], [5250, .1, .008]].map(([frequency, where, level]) => {
         const o = ctx.createOscillator(), g = gain(0);
         o.frequency.value = frequency; chain(o, g, pan(where), out); o.start();
         return { g: g.gain, level, next: between(.2, 3), left: Math.round(between(4, 12)), every: between(.6, .95) };
@@ -57,12 +60,12 @@ export function night(ctx, out, seed = 5) {
         while (nextLap < to) {
             const t = nextLap, g = lap.gain;
             lapPan.pan.setValueAtTime(between(-.6, .6), t);
-            g.setValueAtTime(0, t); g.linearRampToValueAtTime(between(.025, .06), t + between(.25, .5)); g.linearRampToValueAtTime(0, t + between(.9, 1.5));
+            g.setValueAtTime(0, t); g.linearRampToValueAtTime(between(.045, .1), t + between(.25, .5)); g.linearRampToValueAtTime(0, t + between(.9, 1.5));
             nextLap += between(2, 5.5);
         }
         if (nextFrog < now) nextFrog = now + 2;
         while (nextFrog < to) {
-            const calls = r() < .45 ? 2 : 1, level = between(.022, .05);
+            const calls = r() < .45 ? 2 : 1, level = between(.04, .085);
             frogPan.pan.setValueAtTime(between(-.8, .8), nextFrog);
             for (let n = 0; n < calls; n++) {
                 const t = nextFrog + n * .48;

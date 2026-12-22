@@ -203,7 +203,7 @@ const SKY = `
     vec4 dabs(vec2 g, float round, float density) {          // soft horizontal brush marks that meet seamlessly around
         g.x += hash(vec2(floor(g.y), 5.)) * 3.;
         vec2 id = floor(g), f = fract(g) - .5; id.x = mod(id.x, round);
-        float r = hash(id), ragged = textureLod(noise, g * vec2(.21, .9), 0.).b - .5;
+        float r = hash(id), ragged = textureLod(noise, g * vec2(floor(round * .21 + .5) / round, .9), 0.).b - .5;       // a whole number of repeats, so no seam behind you
         float e = length((f + vec2(0., ragged * .34)) / vec2(.3 + .18 * hash(id + 3.), .13 + .1 * hash(id + 7.)));
         vec3 col = hash(id + 11.) < .34 ? vec3(.31,.72,.69) : hash(id + 11.) < .67 ? vec3(.54,.48,.9) : vec3(.25,.35,.66);
         return vec4(col, step(r, density) * (1. - smoothstep(.55, 1.05, e)));
@@ -273,9 +273,9 @@ const WATER = `
         vec2 g = p / cell; g.x += hash4(vec2(floor(g.y), seed)).x * 7.;
         vec2 id = floor(g), f = fract(g) - .5; vec4 r = hash4(id + seed);
         f.y += (texture2D(noise, p * .23).b - .5) * .55;
-        f.x += sin(t * (.35 + r.y * .5) + r.z * 6.283) * .07;
+        f.x += sin(t * (.6 + r.y * .8) + r.z * 6.283) * .14;
         float e = length(f / vec2(.23 + .22 * r.y, .1 + .08 * r.z)), aa = min(fwidth(p.y / cell.y) * 5., 1.5);
-        float a = (1. - smoothstep(1. - aa * .5, 1. + aa * .5, e)) * step(r.x, density) * (.72 + .28 * sin(t * (.5 + r.w) + r.y * 6.283));
+        float a = (1. - smoothstep(1. - aa * .5, 1. + aa * .5, e)) * step(r.x, density) * (.66 + .34 * sin(t * (.8 + r.w * 1.4) + r.y * 6.283));
         return vec2(a * clamp(1.35 - aa * .8, 0., 1.), r.w);
     }
     void main() {
@@ -299,7 +299,8 @@ const WATER = `
             warm += exp(-pow(sd / lights[i].w, 2.)) * smoothstep(D * .24, D * .5, al) * (1. - smoothstep(D * .84, D * .98, al));
         }
         vec2 g = strokes(w.xz, vec2(.9, .3), .85, 41.);
-        c = mix(c, vec3(1.,.83,.54), min(warm, 1.) * g.x * .5);
+        c = mix(c, vec3(1.,.83,.54), min(warm, 1.) * g.x * .6);
+        c += vec3(1.,.83,.54) * min(warm, 1.) * .055;
         c = mix(c, horizon, smoothstep(34., 130., dist) * .9);
         ${DITHER}
         gl_FragColor = vec4(c, 1.);
@@ -417,10 +418,12 @@ function sala(scene, glow) {
     instances(g, new THREE.ConeGeometry(.035, .24, 4), paint(0xffffff, { scale: 2 }), fringe);
     mesh(cyl(.014, .014, .62, 4), dark, 0, 2.94, 0, g);
     mesh(new THREE.SphereGeometry(.13, 14, 12), paint(0xffe3ab, { emit: 1 }), 0, 2.55, 0, g).scale.y = 1.25;
-    g.add(glow(C.lamp, 1.3, 0, 2.55, 0, .62));
+    const halo = glow(C.lamp, 1.3, 0, 2.55, 0, .62);
+    g.add(halo);
     const jar = new THREE.LatheGeometry([[0, 0], [.16, 0], [.27, .14], [.29, .28], [.2, .42], [.13, .48], [.17, .54], [0, .54]].map(([x, y]) => new THREE.Vector2(x, y)), 16);
     jar.computeVertexNormals();
     mesh(jar, paint(C.jar, { tint: 0xc97755, tintAmt: .5, scale: 3 }), 2.2, .45, -1.6, g);       // water for whoever comes
+    return halo;
 }
 
 /** Leaf-shaped marks, one draw for all of them; each instance brings its own color. */
@@ -559,10 +562,10 @@ export function scenery(scene, { segments, clamp, ratio, glow }) {
     const dome = sky(), starPoints = stars(ratio), moonGroup = moon();
     scene.add(dome, starPoints, moonGroup, water());
     ground(scene, segments);
-    sala(scene, glow);
+    const lampHalo = sala(scene, glow);
     halls(scene, glow);
     palms(scene);
     flooded(scene);
     lotuses(scene, clamp);
-    return { dome, starPoints, moon: moonGroup };
+    return { dome, starPoints, moon: moonGroup, lampHalo };
 }

@@ -123,7 +123,7 @@ body.words .tags,body.words #bar,body.words .panel{display:none}
 <pre id="stats" hidden></pre>
 <div id="toast" hidden></div>
 <script type="module">
-import { sound } from "./walk/sound.js?v=fd1d8d29";
+import { sound } from "./walk/sound.js?v=f5729117";
 import { THINGS } from "./walk/things.js?v=7d6e8148";
 
 const W = {
@@ -199,17 +199,18 @@ $("share").onclick = async () => {
 };
 for (const b of document.querySelectorAll(".snd")) b.onclick = () => { night.set(!night.on); speakers(); };
 window.__night = night;
-$("guide").onclick = () => { begin(); walk.tourStart(); };
+let wantTour = false;                          // tapped before the world had loaded: start as soon as it has
+$("guide").onclick = () => { begin(); if (walk) walk.tourStart(); else wantTour = true; };
 $("own").onclick = begin;
-$("tour").onclick = () => { touring ? walk.tourStop() : walk.tourStart(); };
-$("close").onclick = () => walk.close();
-$("next").onclick = () => walk.tourNext();
+$("tour").onclick = () => { if (!walk) wantTour = !wantTour; else touring ? walk.tourStop() : walk.tourStart(); };
+$("close").onclick = () => walk?.close();
+$("next").onclick = () => walk?.tourNext();
 addEventListener("keydown", e => { if (e.code === "Escape" && noteId) walk?.close(); });
 
 paint();
 try {
   if (q.has("nogl")) throw new Error("asked for the words page");
-  const { mount } = await import("./walk/world.js?v=bb796adf");
+  const { mount } = await import("./walk/world.js?v=9bd68ea9");
   walk = mount($("world"), { things: THINGS, reduced: reduced(),
     onNote: id => { noteId = id; card(); }, onTour: on => { touring = on; $("tour").textContent = on ? W[lang].stop : W[lang].tour; card(); },
     onMove: begin, onLost: fallback, onRestored: restore });
@@ -218,6 +219,7 @@ try {
   if (q.has("tour")) { begin(); walk.tourStart(); }
   if (q.has("card")) document.body.classList.add("card-only");
   window.__walk = walk;
+  if (wantTour && !touring) walk.tourStart();
   setInterval(() => { fps = walk.stats().fps; draft(); }, 1000);
   if (q.has("stats")) {
     const ready = Math.round(performance.now());
@@ -227,7 +229,7 @@ try {
       $("stats").textContent = `${s.fps} frames/s · ${s.calls} draws · ${Math.round(s.triangles / 1000)}k triangles\n${s.width}×${s.height} (ratio ${s.ratio}) · ready in ${ready} ms · ${(bytes / 1024).toFixed(0)} KB`;
     }, 500);
   }
-  if (q.has("selftest")) (await import("./walk/selftest.js?v=2ea421cf")).run(walk, THINGS);
+  if (q.has("selftest")) (await import("./walk/selftest.js?v=a50d118f")).run(walk, THINGS);
 } catch (e) {
   console.warn(e);
   fallback();

@@ -1,5 +1,5 @@
 // walk.html?selftest — drives the walker without waiting for frames and writes what it found to the page.
-import { clamp } from "./world.js?v=bb796adf";
+import { clamp } from "./world.js?v=9bd68ea9";
 
 export async function run(walk, THINGS) {
     const out = [], s = walk.state;

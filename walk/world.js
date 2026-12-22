@@ -1,7 +1,7 @@
 // The walkable pond: where you can stand, how you move, the seven things. The look of everything else is in paint.js.
 // No framework, so it can move into the site's app later: mount(element, options) returns a controller.
 import * as THREE from "../vendor/three-0.184.0/three.module.min.js";
-import { C, MOON, U, glowAlpha, mesh, paint, scenery, shadeTree, softTexture } from "./paint.js?v=66cb6ccc";
+import { C, MOON, U, glowAlpha, mesh, paint, scenery, shadeTree, softTexture } from "./paint.js?v=ec796984";
 
 const EYE = 1.6, WALK = 2.2, TOUR = 1.5, READ_SECONDS = 8;
 
@@ -118,7 +118,7 @@ export function mount(el, { things: THINGS, reduced = false, onNote = () => {}, 
         const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }));
         s.position.set(x, y, z); s.scale.setScalar(size); return s;
     };
-    const { dome, starPoints, moon } = scenery(scene, { segments: CAPS, clamp, ratio, glow });
+    const { dome, starPoints, moon, lampHalo } = scenery(scene, { segments: CAPS, clamp, ratio, glow });
     const objs = things(scene, THINGS), marks = {};
     for (const t of THINGS) {                                                            // a soft light so small things can be found
         const size = t.size > 2 ? 2.2 : 1.1;
@@ -229,6 +229,9 @@ export function mount(el, { things: THINGS, reduced = false, onNote = () => {}, 
             const dx = thing.at[0] - s.x, dz = thing.at[1] - s.z, back = .35 / Math.max(.001, Math.hypot(dx, dz));
             marks[id].position.set(thing.at[0] + dx * back, Math.max(thing.y, size * .5), thing.at[1] + dz * back);   // never under the water
         }
+        const nearness = (x, z) => Math.max(0, Math.min(1, (Math.hypot(x - s.x, z - s.z) - .6) / 2));      // a glow you walk into must not fill the screen
+        lampHalo.material.opacity = .62 * nearness(0, -38);
+        for (const thing of THINGS) marks[thing.id].material.opacity *= .15 + .85 * nearness(thing.at[0], thing.at[1]);
         const fish = objs.fish.getObjectByName("swim");
         fish.position.set(Math.cos(t * .5) * .5, 0, Math.sin(t * .5) * .35); fish.rotation.y = -t * .5 - Math.PI / 2;
         renderer.render(scene, camera);
