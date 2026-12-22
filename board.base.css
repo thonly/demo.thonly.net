@@ -59,7 +59,6 @@ body.km .doc p{line-height:2}
 .doc footer{display:flex;justify-content:space-between;gap:12px;padding:16px 20px;font-size:12px;opacity:.72;border-top:1px solid rgba(128,128,128,.3)}
 .kmd{position:absolute;right:14px;top:70px;font-size:11px;border-radius:999px;padding:2px 9px;background:rgba(9,14,40,.6);color:#c9d0f2;z-index:2}
 body.light .kmd,body.dark .kmd{display:none}
-.card .draft{display:inline-block;font-size:12px;border:1px dashed #a08a4e;border-radius:6px;padding:2px 8px;margin:0 0 10px;color:#6b5a2a}
 body.wide .title{left:48px;right:auto;width:340px;top:250px;text-align:left}
 body.wide .title h2{font-size:40px}
 body.wide.km .title h2{font-size:32px}

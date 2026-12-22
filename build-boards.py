@@ -21,8 +21,7 @@ W = {
     salanote="Thank you to the village that built a room with no walls and charged no one.",
     read="You can read here. Only someone there in person can write.", close="Close",
     rise="Places in this world", tonle="The Tonlé Sap", river="Renowned as the river that reverses",
-    tonlenote="Thank you for turning back every year.", down="Go down", back="Back to the pond", tap="A thing is near. Walk up to read it.", hintw="Drag to look. Walk with W A S D or the arrow keys.",
-    dnote="Draft note, not yet approved", kmd="",
+    tonlenote="Thank you for turning back every year.", down="Go down", back="Back to the pond", tap="A thing is near. Walk up to read it.", hintw="Drag to look. Walk with W A S D or the arrow keys.", kmd="",
     about="This is a walk through a pond at night, a picture from an essay by Thon Ly. Along the way are things he is thankful for, each with a short note.",
     nod="Your device can’t draw the world here. You can still read the essay it comes from.",
     essay="Read The Pond at Night", idea="This shows an idea. It is not an app you can use yet."),
@@ -32,8 +31,7 @@ W = {
     salanote="អរគុណដល់ភូមិ ដែលបានសង់សាលាគ្មានជញ្ជាំង ហើយមិនដែលយកលុយពីនរណាឡើយ។",
     read="អ្នកអាចអាននៅទីនេះ។ មានតែអ្នកដែលនៅទីនោះផ្ទាល់ ទើបអាចសរសេរបាន។", close="បិទ",
     rise="ទីកន្លែងក្នុងពិភពនេះ", tonle="ទន្លេសាប", river="ល្បីថាជាទន្លេដែលហូរត្រឡប់",
-    tonlenote="អរគុណដែលបានហូរត្រឡប់វិញរៀងរាល់ឆ្នាំ។", down="ចុះទៅ", back="ត្រឡប់ទៅស្រះ", tap="មានអ្វីមួយនៅជិត។ ដើរទៅជិត ដើម្បីអាន។", hintw="អូសដើម្បីមើល។ ដើរដោយគ្រាប់ចុច W A S D ឬគ្រាប់ព្រួញ។",
-    dnote="សារព្រាង មិនទាន់អនុម័ត", kmd="ភាសាខ្មែរព្រាង",
+    tonlenote="អរគុណដែលបានហូរត្រឡប់វិញរៀងរាល់ឆ្នាំ។", down="ចុះទៅ", back="ត្រឡប់ទៅស្រះ", tap="មានអ្វីមួយនៅជិត។ ដើរទៅជិត ដើម្បីអាន។", hintw="អូសដើម្បីមើល។ ដើរដោយគ្រាប់ចុច W A S D ឬគ្រាប់ព្រួញ។", kmd="ភាសាខ្មែរព្រាង",
     about="នេះជាការដើរកាត់ស្រះមួយនៅពេលយប់ ជារូបភាពមួយពីអត្ថបទរបស់ Thon Ly។ តាមផ្លូវ មានអ្វីៗដែលគាត់ដឹងគុណ ហើយមួយៗមានសារខ្លីមួយ។",
     nod="ឧបករណ៍របស់អ្នកមិនអាចបង្ហាញពិភពនេះបានទេ។ អ្នកនៅតែអាចអានអត្ថបទដើមបាន។",
     essay="អាន The Pond at Night (ជាភាសាអង់គ្លេស)", idea="នេះបង្ហាញពីគំនិតមួយ។ វាមិនទាន់ជាកម្មវិធីដែលអ្នកអាចប្រើបានទេ។"),
@@ -262,7 +260,7 @@ def arrive(lang, w, h, look):
 
 def card(t, kind, title, note, kicker=""):
     return ('<div class="card"><button class="x" aria-label="%s">×</button><div class="ct">%s<div>%s<h2>%s</h2></div></div>'
-            '<p class="note">%s</p><p class="draft">%s</p><p class="only">%s</p></div>') % (t["close"], thing(kind), '<small>%s</small>' % kicker if kicker else "", title, note, t["dnote"], t["read"])
+            '<p class="note">%s</p><p class="only">%s</p></div>') % (t["close"], thing(kind), '<small>%s</small>' % kicker if kicker else "", title, note, t["read"])
 
 def noted(lang, w, h, look):
     t = W[lang]

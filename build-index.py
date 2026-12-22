@@ -71,7 +71,7 @@ small{display:block;margin-top:2rem;color:var(--dim)}</style>
 <p><b>thonly.net</b> will be an imagined world you can walk through: a pond at night, and along the way, things one person is thankful for. These are its first frames. You cannot walk in them yet.</p>
 <a class="start" href="wall.html"><b>Start here</b><br>Every screen on one wall. Drag to pan, pinch to zoom, tap a screen to open it.</a>
 <ul>%s</ul>
-<small>These are drawings. Nothing here is live and they charge nobody. The notes on the things are drafts, not yet approved. The Khmer is our own draft until a native reader approves it. The desktop frames are a smoother stand-in, not yet the realistic look. Visits are counted without cookies.</small>
+<small>These are drawings. Nothing here is live and they charge nobody. The Khmer is our own draft until a native reader approves it. The desktop frames are a smoother stand-in, not yet the realistic look. Visits are counted without cookies.</small>
 </main>
 <div id="toast" hidden>Link copied</div>
 <script>

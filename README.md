@@ -15,4 +15,4 @@ node scripts/check-brand.mjs                         # the vendored brand layer 
 
 ⛔ Never hand-edit a generated file (`*.html`, `board.css`, `canvas.json`). Edit `build-boards.py` or `board.base.css`.
 
-The notes on the things are drafts. The Khmer is our own draft until a native reader approves it, and every Khmer frame says so. The desktop frames are a smoother stand-in, not yet the realistic look. The spec these follow is private. This repo is public.
+The Khmer is our own draft until a native reader approves it, and every Khmer frame says so. The desktop frames are a smoother stand-in, not yet the realistic look. The spec these follow is private. This repo is public.
