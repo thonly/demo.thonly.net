@@ -8,7 +8,7 @@ import io, os, runpy, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
-art = runpy.run_path(os.path.join(HERE, "build-boards.py"))["pond"](1200, 630, "painterly", "o")
+art = runpy.run_path(os.path.join(HERE, "build-boards.py"))["pond"](1200, 630, "painterly", "o", lots=((.07, .56, .024), (.25, .55, .02), (.91, .65, .034), (.87, .88, .055)))
 page = ('<!doctype html><html><head><meta charset="utf-8">'
         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=IBM+Plex+Sans:wght@400&display=swap">'
         '<style>*{margin:0}html,body{width:1200px;height:630px;overflow:hidden}body{position:relative;background:#070b22}svg{display:block}'

@@ -126,7 +126,7 @@ def rice(x, y, s, p):
     return (E(x, y - s*.1, s*1.3, s*.9, "url(#%swarm)" % p, .6) + E(x, y + s*.22, s*.95, s*.2, "#8a6a3f") + E(x, y - s*.2, s*.5, s*.24, "#fffdf6")
             + P("M%.1f %.1f H%.1f Q%.1f %.1f %.1f %.1f Q%.1f %.1f %.1f %.1f z" % (x - s*.6, y - s*.18, x + s*.6, x + s*.5, y + s*.28, x, y + s*.3, x - s*.5, y + s*.28, x - s*.6, y - s*.18), "#3f7fbf"))
 
-def pond(w, h, look, p, near=False):
+def pond(w, h, look, p, near=False, lots=None):
     """The one world. look = painterly | smooth. near = standing close to the village sala."""
     rng = random.Random(11)
     tall = h > w
@@ -162,7 +162,7 @@ def pond(w, h, look, p, near=False):
     front.append(village_sala(sx, sy, ss, p))
     if near: lot = ((.09, .62, .045), (.92, .6, .034), (.14, .69, .055)) if tall else ((.06, .7, .045), (.12, .86, .06), (.66, .62, .03), (.6, .9, .05))
     else: lot = ((.08, .555, .026), (.9, .535, .022), (.2, .63, .036), (.9, .645, .038)) if tall else ((.07, .56, .024), (.25, .55, .02), (.44, .66, .03), (.91, .65, .034), (.87, .88, .055), (.43, .93, .05))
-    for fx, fy, r in lot: front.append(lotus(w*fx, h*fy, u*r))
+    for fx, fy, r in (lot if lots is None else lots): front.append(lotus(w*fx, h*fy, u*r))
     if not near:
         front.append(shade_tree(w*.13 if tall else w*.8, h*.575 if tall else h*.72, h*.17 if tall else h*.34, p))
         front.append(rice(w*.8 if tall else w*.53, h*.592 if tall else h*.74, u*.052 if tall else u*.045, p))

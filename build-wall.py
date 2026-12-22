@@ -65,7 +65,7 @@ out = """<!doctype html>
     --line:@L_LINE@; --line-strong:@L_LINE_STRONG@;
     --ink:@L_INK@; --ink-dim:@L_INK_DIM@; --ink-faint:@L_INK_FAINT@;
     --accent:#0369a1; --accent-soft:#075985; --accent-ink:#fff;
-    --accent-wash:rgba(16,100,48,.10); --accent-edge:rgba(16,100,48,.25);
+    --accent-wash:rgba(3,105,161,.10); --accent-edge:rgba(3,105,161,.25);
     --font-display:"Newsreader",Georgia,serif;
     --font-text:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
     --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
@@ -75,7 +75,7 @@ out = """<!doctype html>
     --line:@D_LINE@; --line-strong:@D_LINE_STRONG@;
     --ink:@D_INK@; --ink-dim:@D_INK_DIM@; --ink-faint:@D_INK_FAINT@;
     --accent:#7cc4ec; --accent-soft:#bae6fd; --accent-ink:#0a0a0f;
-    --accent-wash:rgba(63,165,100,.14); --accent-edge:rgba(63,165,100,.32);
+    --accent-wash:rgba(124,196,236,.14); --accent-edge:rgba(124,196,236,.32);
   }}
   *{box-sizing:border-box}
   [hidden]{display:none!important}
@@ -112,7 +112,7 @@ out = """<!doctype html>
        font-size:13px;line-height:1.5;box-shadow:0 6px 18px rgba(20,16,30,.14);white-space:pre-wrap}
   .hint{position:fixed;left:14px;bottom:12px;z-index:5;font-family:var(--font-mono);font-size:.66rem;
        letter-spacing:.04em;text-transform:uppercase;color:var(--ink-faint);
-       background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+       background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;max-width:calc(100% - 28px)}
 </style>
 <script src="./analytics.js"></script>
 </head>
