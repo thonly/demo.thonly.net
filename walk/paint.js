@@ -12,10 +12,10 @@ export const MOON = new THREE.Vector3(.2, .34, -.92).normalize();
 const rgb = hex => new THREE.Vector3((hex >> 16 & 255) / 255, (hex >> 8 & 255) / 255, (hex & 255) / 255);
 const raw = hex => new THREE.Color().setHex(hex, THREE.LinearSRGBColorSpace);
 
-function random(seed) { let s = seed % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+export function random(seed) { let s = seed % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
 // ------------------------------------------------------------ textures from numbers
-function dataTexture(data, w, h, repeat) {
+export function dataTexture(data, w, h, repeat) {
     const t = new THREE.DataTexture(data, w, h);
     t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
     if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -23,7 +23,7 @@ function dataTexture(data, w, h, repeat) {
     return t;
 }
 /** Value noise that tiles: `cells` lattice squares across the unit square. */
-function lattice(cells, seed) {
+export function lattice(cells, seed) {
     const r = random(seed), v = Array.from({ length: cells * cells }, r), at = (x, y) => v[((y % cells + cells) % cells) * cells + (x % cells + cells) % cells];
     return (x, y) => {
         const gx = x * cells, gy = y * cells, ix = Math.floor(gx), iy = Math.floor(gy), fx = gx - ix, fy = gy - iy;
@@ -98,6 +98,9 @@ const FRAGMENT = `
     #ifdef LEAF
     uniform sampler2D leaf;
     #endif
+    #ifdef MAP
+    uniform sampler2D map;
+    #endif
     varying vec3 vW, vN, vC; varying vec2 vUv; varying float vEdge;
     float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     void main() {
@@ -110,6 +113,9 @@ const FRAGMENT = `
         float patchy = texture2D(noise, (vW.xz + vW.y) * .061 * scale).g;
         float fine = texture2D(noise, q * .55).b;
         vec3 c = mix(base * vC, tint, smoothstep(.48, .72, patchy) * tintAmt);
+        #ifdef MAP
+        c = texture2D(map, vUv).rgb;
+        #endif
         float painted = 1. + (stroke - .5) * .42 + (fine - .5) * .14;
         float lit = dot(n, moonDir) + (stroke - .5) * .8;
         painted *= mix(.8, 1.13, smoothstep(-.05, .45, lit));
@@ -145,11 +151,12 @@ const FRAGMENT = `
 
 const cache = new Map();
 /** A painted surface of one color. `define` adds a surface's own texture: THATCH, GROUND, PAD, LEAF. */
-export function paint(hex, { tint = hex, tintAmt = 0, scale = 1, emit = 0, define = "", side = THREE.FrontSide } = {}) {
-    const key = [hex, tint, tintAmt, scale, emit, define, side].join();
+export function paint(hex, { tint = hex, tintAmt = 0, scale = 1, emit = 0, define = "", map = null, side = THREE.FrontSide } = {}) {
+    if (map) define = "MAP";
+    const key = [hex, tint, tintAmt, scale, emit, define, side, map?.uuid].join();
     if (!cache.has(key)) {
         const m = new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, side, defines: define ? { [define]: "" } : {},
-            uniforms: { ...U, base: { value: rgb(hex) }, tint: { value: rgb(tint) }, tintAmt: { value: tintAmt }, scale: { value: scale }, emit: { value: emit } } });
+            uniforms: { ...U, base: { value: rgb(hex) }, tint: { value: rgb(tint) }, tintAmt: { value: tintAmt }, scale: { value: scale }, emit: { value: emit }, ...(map ? { map: { value: map } } : {}) } });
         cache.set(key, m);
     }
     return cache.get(key);
@@ -159,12 +166,12 @@ export function paint(hex, { tint = hex, tintAmt = 0, scale = 1, emit = 0, defin
 export function mesh(geo, material, x = 0, y = 0, z = 0, parent) {
     const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); parent?.add(m); return m;
 }
-const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-const cyl = (a, b, h, n = 8, hs = 1) => new THREE.CylinderGeometry(a, b, h, n, hs);
-const at = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) =>
+export const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+export const cyl = (a, b, h, n = 8, hs = 1) => new THREE.CylinderGeometry(a, b, h, n, hs);
+export const at = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) =>
     new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
 /** Many parts of one color as one draw. */
-function merge(parts) {
+export function merge(parts) {
     const pos = [], nor = [], uv = [];
     for (const [geo, matrix] of parts) {
         const g = geo.index ? geo.toNonIndexed() : geo.clone();
@@ -180,7 +187,7 @@ function merge(parts) {
     return out;
 }
 /** Move each vertex a little, the same way for vertices in the same place, so seams stay closed. */
-function wobble(geo, amount, seed = 1) {
+export function wobble(geo, amount, seed = 1) {
     const n = lattice(32, 90 + seed), p = geo.attributes.position;
     for (let i = 0; i < p.count; i++) {
         const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -189,7 +196,7 @@ function wobble(geo, amount, seed = 1) {
     geo.computeVertexNormals();
     return geo;
 }
-function instances(parent, geo, material, list) {
+export function instances(parent, geo, material, list) {
     const m = new THREE.InstancedMesh(geo, material, list.length);
     list.forEach(([matrix, color], i) => { m.setMatrixAt(i, matrix); if (color !== undefined) m.setColorAt(i, raw(color)); });
     parent.add(m);
@@ -228,10 +235,10 @@ const SKY = `
     }`;
 function sky() {
     const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { noise: U.noise, horizon: U.horizon },
-        vertexShader: "varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+        vertexShader: "varying vec3 vD; void main(){ vD = normalize(position); gl_Position = (projectionMatrix*modelViewMatrix*vec4(position,1.)).xyww; }",   // .xyww: at the far end of depth, so it never covers anything
         fragmentShader: SKY });
     const s = new THREE.Mesh(new THREE.SphereGeometry(180, 32, 20), m);
-    s.renderOrder = -3; s.frustumCulled = false;
+    s.renderOrder = 2; s.frustumCulled = false;                  // after everything solid, so only the sky you can see is painted
     return s;
 }
 function stars(ratio) {
@@ -239,15 +246,15 @@ function stars(ratio) {
     for (let i = 0; i < 950; i++) {
         const a = r() * Math.PI * 2, h = .06 + .94 * r(), k = Math.sqrt(1 - h * h), big = r();
         pos.push(Math.cos(a) * k * 170, h * 170, Math.sin(a) * k * 170);
-        size.push((big > .93 ? 4.4 + r() * 2.2 : 1.6 + r() * 1.9) * ratio);
+        size.push(big > .93 ? 4.4 + r() * 2.2 : 1.6 + r() * 1.9);
         shade.push(.42 + .58 * r() * (big > .5 ? 1 : .7), r() < .4 ? 1 : 0);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("size", new THREE.Float32BufferAttribute(size, 1));
     g.setAttribute("shade", new THREE.Float32BufferAttribute(shade, 2));
-    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
-        vertexShader: "attribute float size; attribute vec2 shade; varying vec2 s; void main(){ s = shade; gl_PointSize = size; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: ratio } },
+        vertexShader: "uniform float px; attribute float size; attribute vec2 shade; varying vec2 s; void main(){ s = shade; gl_PointSize = size * px; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }",
         fragmentShader: "varying vec2 s; void main(){ float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(mix(vec3(1.,.96,.85), vec3(.81,.88,1.), s.y), (1. - smoothstep(.3, 1., d)) * s.x); }" });
     const p = new THREE.Points(g, m); p.renderOrder = -2; p.frustumCulled = false;
     return p;
@@ -310,7 +317,7 @@ function water() {
     const m = new THREE.ShaderMaterial({ uniforms: { noise: U.noise, t: U.t, horizon: U.horizon, moonDir: U.moonDir, lights: { value: lights } },
         vertexShader: "varying vec3 w; void main(){ vec4 p = modelMatrix*vec4(position,1.); w = p.xyz; gl_Position = projectionMatrix*viewMatrix*p; }",
         fragmentShader: WATER });
-    const p = mesh(new THREE.PlaneGeometry(400, 400), m); p.rotation.x = -Math.PI / 2; return p;
+    const p = mesh(new THREE.PlaneGeometry(400, 400), m); p.rotation.x = -Math.PI / 2; p.renderOrder = 1; return p;
 }
 
 // ------------------------------------------------------------ the causeway: an uneven bank of mud
@@ -364,7 +371,9 @@ function ground(scene, segments) {
         const size = .05 + r() * .09;
         stones.push([at(x, .09 + r() * .04, z, 0, r() * 6.3, 0, size * 1.5, size * .7, size), [0x7a5a52, 0x5d4348, 0x6a4b4c][Math.floor(r() * 3)]]);
     });
-    instances(scene, wobble(new THREE.IcosahedronGeometry(1, 0), .12, 3), paint(0xffffff, { scale: 2 }), stones);
+    const stone = wobble(new THREE.IcosahedronGeometry(1, 2), .09, 3), v = new THREE.Vector3();
+    for (let i = 0; i < stone.attributes.position.count; i++) stone.attributes.normal.setXYZ(i, ...v.fromBufferAttribute(stone.attributes.position, i).normalize().toArray());
+    instances(scene, stone, paint(0xffffff, { scale: 2 }), stones);
 }
 
 // ------------------------------------------------------------ the village rest house: a floor, posts, a roof, a lamp, no walls

@@ -1,7 +1,8 @@
 // The walkable pond: where you can stand, how you move, the seven things. The look of everything else is in paint.js.
 // No framework, so it can move into the site's app later: mount(element, options) returns a controller.
 import * as THREE from "../vendor/three-0.184.0/three.module.min.js";
-import { C, MOON, U, glowAlpha, mesh, paint, scenery, shadeTree, softTexture } from "./paint.js?v=ec796984";
+import { LANTERN, boat, fish, letter, page, rice } from "./art.js?v=a8252609";
+import { MOON, U, glowAlpha, scenery, shadeTree, softTexture } from "./paint.js?v=5a27546a";
 
 const EYE = 1.6, WALK = 2.2, TOUR = 1.5, READ_SECONDS = 8;
 
@@ -62,44 +63,20 @@ export function route(from, to) {
 }
 const floorAt = (x, z) => (Math.abs(x) <= 3 ? Math.max(0, Math.min(1, Math.min(z + 40.9, -35.1 - z) / .6)) * .3 : 0) + .15;
 
-// ------------------------------------------------------------ the seven things (letter, page, rice, fish and boat are still plain shapes)
-const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-const cyl = (a, b, h, n = 8) => new THREE.CylinderGeometry(a, b, h, n);
+// ------------------------------------------------------------ the seven things (the sala is scenery; its note is here)
+const BUILD = { letter, page, rice, fish, tree: shadeTree, tonle: boat };
 function things(scene, THINGS) {
-    const objs = {};
-    const wood = paint(C.wood, { scale: 3 }), paper = paint(C.paper, { emit: .55, scale: 4 }), ink = paint(C.ink, { emit: .5 });
+    const objs = {}, moving = [];
     for (const t of THINGS) {
         const g = new THREE.Group(); g.position.set(t.at[0], 0, t.at[1]); scene.add(g); objs[t.id] = g;
         g.rotation.y = Math.atan2(t.stand[0] - t.at[0], t.stand[1] - t.at[1]);
-        if (t.id === "letter") {
-            mesh(cyl(.05, .07, .9), wood, 0, .45, 0, g); mesh(box(.42, .04, .32), wood, 0, .9, 0, g);
-            const e = mesh(box(.3, .2, .02), paper, 0, 1.03, 0, g); e.rotation.x = -.35;
-            mesh(box(.2, .015, .005), ink, 0, .02, .015, e); mesh(box(.14, .015, .005), ink, 0, -.03, .015, e);
-        } else if (t.id === "page") {
-            mesh(box(.7, .06, .5), wood, 0, .55, 0, g);
-            for (const x of [-.3, .3]) for (const z of [-.2, .2]) mesh(cyl(.025, .025, .5, 6), wood, x, .3, z, g);
-            const p = mesh(box(.3, .42, .012), paper, 0, .78, 0, g); p.rotation.x = -.6;
-            for (let i = 0; i < 6; i++) mesh(box(i === 5 ? .11 : .22, .012, .004), ink, i === 5 ? -.055 : 0, .14 - i * .055, .01, p);
-        } else if (t.id === "rice") {
-            mesh(cyl(.45, .45, .03, 20), paint(0x8a6a3f, { scale: 3 }), 0, .17, 0, g);
-            mesh(cyl(.11, .06, .09, 16), paint(C.blue, { emit: .2 }), 0, .23, 0, g);
-            mesh(new THREE.SphereGeometry(.1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), paint(C.white, { emit: .6 }), 0, .275, 0, g).scale.y = .6;
-        } else if (t.id === "fish") {
-            const f = new THREE.Group(), skin = paint(C.fish, { emit: .35, scale: 4 }); f.name = "swim"; g.add(f);
-            mesh(new THREE.SphereGeometry(.2, 12, 8), skin, 0, .02, 0, f).scale.set(1, .55, .45);
-            const tail = mesh(new THREE.ConeGeometry(.11, .16, 3), skin, -.25, .02, 0, f);
-            tail.rotation.z = -Math.PI / 2; tail.scale.z = .25;
-            mesh(new THREE.SphereGeometry(.018, 6, 6), paint(0x0b1030), .14, .06, .085, f);
-        } else if (t.id === "tree") {
-            shadeTree(g);
-        } else if (t.id === "tonle") {
-            const hull = mesh(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), paint(0xb9804c, { side: THREE.DoubleSide, scale: 2 }), 0, .34, 0, g);
-            hull.scale.set(2.2, .38, .55);
-            mesh(new THREE.SphereGeometry(.1, 10, 8), paint(C.lamp, { emit: 1 }), 1.3, .52, 0, g);
-        }
+        const move = BUILD[t.id]?.(g);
+        if (move) moving.push(move);
     }
-    return objs;
+    return { objs, moving };
 }
+// Where each thing's soft light sits: [height, size, strength], lying flat on the water when there is a fourth value.
+const GLOW = { letter: [1.12, .85, .24], page: [.88, .85, .2], rice: [.014, 1.5, .2, true], fish: [.012, 1.15, .3, true], tree: [2.5, 2.2, .14], sala: [2.55, 1.6, .12], tonle: [LANTERN[1], .9, .42] };
 
 // ------------------------------------------------------------ the walker
 export function mount(el, { things: THINGS, reduced = false, onNote = () => {}, onTour = () => {}, onMove = () => {}, onLost = () => {}, onRestored = () => {} }) {
@@ -119,11 +96,18 @@ export function mount(el, { things: THINGS, reduced = false, onNote = () => {}, 
         s.position.set(x, y, z); s.scale.setScalar(size); return s;
     };
     const { dome, starPoints, moon, lampHalo } = scenery(scene, { segments: CAPS, clamp, ratio, glow });
-    const objs = things(scene, THINGS), marks = {};
+    const { objs, moving } = things(scene, THINGS), marks = {};
     for (const t of THINGS) {                                                            // a soft light so small things can be found
-        const size = t.size > 2 ? 2.2 : 1.1;
-        marks[t.id] = glow(C.lamp, size, t.at[0], Math.max(t.y, size * .5), t.at[1], .28);
-        scene.add(marks[t.id]);
+        const [y, size, strength, lies] = GLOW[t.id];
+        const where = new THREE.Vector3(t.id === "tonle" ? LANTERN[0] : 0, y, 0);
+        objs[t.id].updateMatrixWorld(); objs[t.id].localToWorld(where);
+        let light;
+        if (lies) {
+            light = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, color: 0xffb45a, opacity: strength, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+            light.rotation.x = -Math.PI / 2; light.position.copy(where); light.scale.setScalar(size);
+        } else light = glow(0xffb45a, size, where.x, where.y, where.z, strength);
+        marks[t.id] = { light, where, size, strength, lies };
+        scene.add(light);
     }
 
     // ---- state
@@ -222,18 +206,19 @@ export function mount(el, { things: THINGS, reduced = false, onNote = () => {}, 
         U.t.value = t;
         const answer = !reduced && p.t > .5 && p.t < 1.3 ? Math.sin((p.t - .5) / .8 * Math.PI) * 3 : 0;   // a thank is answered
         U.lanternGlow.value = 1 + (reduced ? 0 : .22 * Math.sin(t * Math.PI * 2 * .9)) + answer * .6;
-        for (const id in marks) {
-            const k = !reduced && id === p.id && p.t < 1.2 ? Math.sin(p.t / 1.2 * Math.PI) : 0;
-            const thing = THINGS.find(x => x.id === id), size = (thing.size > 2 ? 2.2 : 1.1) * (1 + k * .9);
-            marks[id].scale.setScalar(size); marks[id].material.opacity = .28 + k * .35;
-            const dx = thing.at[0] - s.x, dz = thing.at[1] - s.z, back = .35 / Math.max(.001, Math.hypot(dx, dz));
-            marks[id].position.set(thing.at[0] + dx * back, Math.max(thing.y, size * .5), thing.at[1] + dz * back);   // never under the water
+        for (const move of moving) move(t, reduced);
+        for (const thing of THINGS) {
+            const m = marks[thing.id], k = !reduced && thing.id === p.id && p.t < 1.2 ? Math.sin(p.t / 1.2 * Math.PI) : 0;
+            const near = Math.max(0, Math.min(1, (Math.hypot(thing.at[0] - s.x, thing.at[1] - s.z) - .6) / 2));      // a glow you walk into must not fill the screen
+            m.light.scale.setScalar(m.size * (1 + k * .9));
+            m.light.material.opacity = (m.strength + k * .3) * (m.lies ? 1 : .15 + .85 * near);
+            if (thing.id === "fish") m.light.position.copy(objs.fish.getObjectByName("swim").position).applyMatrix4(objs.fish.matrixWorld).setY(m.where.y);
+            else if (!m.lies) {                                                          // just behind the thing, so the thing stays clear
+                const dx = m.where.x - s.x, dz = m.where.z - s.z, back = .3 / Math.max(.001, Math.hypot(dx, dz));
+                m.light.position.set(m.where.x + dx * back, m.where.y, m.where.z + dz * back);
+            }
         }
-        const nearness = (x, z) => Math.max(0, Math.min(1, (Math.hypot(x - s.x, z - s.z) - .6) / 2));      // a glow you walk into must not fill the screen
-        lampHalo.material.opacity = .62 * nearness(0, -38);
-        for (const thing of THINGS) marks[thing.id].material.opacity *= .15 + .85 * nearness(thing.at[0], thing.at[1]);
-        const fish = objs.fish.getObjectByName("swim");
-        fish.position.set(Math.cos(t * .5) * .5, 0, Math.sin(t * .5) * .35); fish.rotation.y = -t * .5 - Math.PI / 2;
+        lampHalo.material.opacity = .62 * Math.max(0, Math.min(1, (Math.hypot(s.x, s.z + 38) - .6) / 2));
         renderer.render(scene, camera);
     }
 
@@ -314,11 +299,15 @@ export function mount(el, { things: THINGS, reduced = false, onNote = () => {}, 
     new ResizeObserver(size).observe(el);       // iOS Safari can give the page a new size without a window resize
     size();
 
-    let last = 0; const times = [];
+    let last = 0, seconds = 0, softened = false; const times = [];
     function frame(now) {
         const dt = Math.min(.05, last ? (now - last) / 1000 : .016);
         if (last) { times.push(now - last); if (times.length > 90) times.shift(); }
         last = now; step(dt); draw();
+        seconds += dt;                                        // a slower phone gets a slightly softer picture, once
+        if (!softened && ratio > 1.5 && seconds > 4 && times.length >= 60 && times.reduce((a, b) => a + b, 0) / times.length > 1000 / 35) {
+            softened = true; renderer.setPixelRatio(1.5); starPoints.material.uniforms.px.value = 1.5; size();
+        }
     }
     const run = on => { last = 0; renderer.setAnimationLoop(on ? frame : null); };
     document.addEventListener("visibilitychange", () => { s.keys.clear(); run(!document.hidden); });
@@ -336,7 +325,7 @@ export function mount(el, { things: THINGS, reduced = false, onNote = () => {}, 
         stats() {
             const ms = times.reduce((a, b) => a + b, 0) / (times.length || 1);
             return { fps: times.length ? Math.round(1000 / ms) : 0, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
-                ratio, width: canvas.width, height: canvas.height };
+                ratio: renderer.getPixelRatio(), width: canvas.width, height: canvas.height };
         },
         setReduced(v) { reduced = v; },
     };

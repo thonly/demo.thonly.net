@@ -28,7 +28,7 @@ page = """<!doctype html>
 <meta property="og:url" content="https://demo.thonly.net/">
 <meta property="og:site_name" content="thonly.net: drawings">
 <meta property="og:title" content="thonly.net: drawings">
-<meta property="og:description" content="A walkable world for thonly.net: drawings in English and Khmer, and an early walk with its first paint.">
+<meta property="og:description" content="A walkable world for thonly.net: drawings in English and Khmer, and an early walk you can take now.">
 <meta property="og:image" content="https://demo.thonly.net/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -39,7 +39,7 @@ page = """<!doctype html>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="description" content="Drawings and an early walk for thonly.net. English and Khmer.">
 <meta name="twitter:title" content="thonly.net: drawings">
-<meta name="twitter:description" content="A walkable world for thonly.net: drawings in English and Khmer, and an early walk with its first paint.">
+<meta name="twitter:description" content="A walkable world for thonly.net: drawings in English and Khmer, and an early walk you can take now.">
 <meta name="twitter:image" content="https://demo.thonly.net/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0369a1">
@@ -69,7 +69,7 @@ small{display:block;margin-top:2rem;color:var(--dim)}</style>
 <div class="top"><span class="brand">@TH@<b>THonly™</b></span><button type="button" class="share" id="share" aria-label="Share this page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Share</button></div>
 <h1>thonly.net: drawings</h1>
 <p><b>thonly.net</b> will be an imagined world you can walk through: a pond at night, and along the way, things one person is thankful for. You can walk an early version now, and see the first frames drawn.</p>
-<a class="start" href="walk.html?v=@WALK@"><b>Start here</b><br>Walk the pond. The starting view is painted, and there is a night sound you can turn on.</a>
+<a class="start" href="walk.html?v=@WALK@"><b>Start here</b><br>Walk the pond. A painted night, with a sound you can turn on.</a>
 <a class="start" href="wall.html"><b>The drawings</b><br>Every screen on one wall. Drag to pan, pinch to zoom, tap a screen to open it.</a>
 <ul>%s</ul>
 <small>A test and drawings, not the real site. They charge nobody. The Khmer is our own draft until a native reader approves it. The desktop frames are a smoother stand-in, not yet the realistic look. Visits are counted without cookies.</small>

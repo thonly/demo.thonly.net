@@ -9,19 +9,19 @@
 <meta name="slurp" content="noindex,nofollow">
 <meta name="yandex" content="noindex,nofollow">
 <script src="./analytics.js?v=d0e09a73"></script>
-<title>thonly.net: walk the pond (first paint)</title>
-<meta name="description" content="An early version of an imagined world on Indra’s Net. Walk a painted pond at night.">
+<title>thonly.net: walk the pond</title>
+<meta name="description" content="An imagined world on Indra’s Net: walk a painted pond at night.">
 <meta name="theme-color" content="#070b22">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://demo.thonly.net/walk.html">
-<meta property="og:title" content="Walk the pond (first paint)">
-<meta property="og:description" content="An early version of an imagined world on Indra’s Net, with its first paint. It charges nobody.">
-<meta property="og:image" content="https://demo.thonly.net/og-walk.png?v=2">
+<meta property="og:title" content="Walk the pond">
+<meta property="og:description" content="An early version of an imagined world on Indra’s Net. It charges nobody.">
+<meta property="og:image" content="https://demo.thonly.net/og-walk.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A painted pond at night: a mud path, a village rest house, lotuses and lit halls far off.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="manifest" href="walk.webmanifest">
+<link rel="manifest" href="site.webmanifest">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Khmer:wght@400;600&display=swap">
@@ -54,6 +54,8 @@ html[lang=km] #intro p{line-height:1.9}
 #card{background:#f8f1de;color:#261f3d;border-radius:18px;padding:14px 16px 12px;box-shadow:0 14px 40px rgba(2,4,18,.55);max-height:45vh;overflow:auto}
 #card .k{font-size:12px;color:#6d6488;padding-right:44px}
 #card h2{font-size:17px;line-height:1.3;padding-right:44px}
+#card .ct{display:flex;gap:12px;align-items:center;padding-right:34px}
+#pic svg{display:block;border-radius:13px}
 #card .note{font:500 17px/1.5 "Newsreader","Noto Sans Khmer",serif;margin-top:8px}
 html[lang=km] #card .note{font-size:16px;line-height:1.9}
 #card .only{font-size:12px;color:#6d6488;border-top:1px solid #e2d6b8;padding-top:8px;margin-top:10px;line-height:1.6}
@@ -103,8 +105,7 @@ body.words .tags,body.words #bar,body.words .panel{display:none}
 </section>
 <section class="panel" id="card" hidden aria-live="polite">
   <button type="button" class="x" id="close">×</button>
-  <p class="k" id="kicker"></p>
-  <h2 id="ctitle"></h2>
+  <div class="ct"><div id="pic"></div><div><p class="k" id="kicker"></p><h2 id="ctitle"></h2></div></div>
   <p class="note" id="cnote"></p>
   <button type="button" class="go next" id="next" data-t="next" hidden></button>
   <p class="only" data-t="only"></p>
@@ -124,20 +125,21 @@ body.words .tags,body.words #bar,body.words .panel{display:none}
 <div id="toast" hidden></div>
 <script type="module">
 import { sound } from "./walk/sound.js?v=f5729117";
+import { ICONS } from "./walk/icons.js?v=57294632";
 import { THINGS } from "./walk/things.js?v=7d6e8148";
 
 const W = {
- en: { other: "ខ្មែរ", imagined: "Imagined", rough: "Painting in progress", soundOff: "Sound off", soundOn: "Sound on", kmd: "", title: "An imagined world on Indra’s Net",
+ en: { other: "ខ្មែរ", imagined: "Imagined", rough: "Early version", soundOff: "Sound off", soundOn: "Sound on", kmd: "", title: "An imagined world on Indra’s Net",
    sub: "Walk through one person’s world of thanks.", tour: "Show me around", own: "Walk on my own", stop: "Stop the tour", next: "Next",
    touch: "Drag to look. Tap the ground to walk.", keys: "Drag to look. Walk with W A S D or the arrow keys, or click the ground.",
-   only: "You can read here. Only someone there in person can write.", foot: "The starting view is painted first; some things are still plain shapes. It charges nobody. Visits are counted without cookies.",
+   only: "You can read here. Only someone there in person can write.", foot: "An early version. It charges nobody. Visits are counted without cookies.",
    nod: "Your device can’t draw the world here. You can still read the essay it comes from, and the notes below.",
    about: "This is a walk through a pond at night, a picture from an essay by Thon Ly. Along the way are things he is thankful for, each with a short note.",
    essay: "Read The Pond at Night", share: "Share this page", close: "Close", copied: "Link copied" },
- km: { other: "English", imagined: "ការស្រមៃ", rough: "កំពុងគូរ", soundOff: "សំឡេង៖ បិទ", soundOn: "សំឡេង៖ បើក", kmd: "ភាសាខ្មែរព្រាង", title: "ពិភពស្រមៃមួយ លើបណ្ដាញព្រះឥន្ទ្រ",
+ km: { other: "English", imagined: "ការស្រមៃ", rough: "កំណែដំបូង", soundOff: "សំឡេង៖ បិទ", soundOn: "សំឡេង៖ បើក", kmd: "ភាសាខ្មែរព្រាង", title: "ពិភពស្រមៃមួយ លើបណ្ដាញព្រះឥន្ទ្រ",
    sub: "ដើរកាត់ពិភពនៃការអរគុណ របស់មនុស្សម្នាក់។", tour: "នាំខ្ញុំដើរមើល", own: "ដើរដោយខ្លួនឯង", stop: "បញ្ឈប់ការនាំដើរ", next: "បន្ទាប់",
    touch: "អូសដើម្បីមើល។ ចុចលើដី ដើម្បីដើរ។", keys: "អូសដើម្បីមើល។ ដើរដោយគ្រាប់ចុច W A S D ឬគ្រាប់ព្រួញ ឬចុចលើដី។",
-   only: "អ្នកអាចអាននៅទីនេះ។ មានតែអ្នកដែលនៅទីនោះផ្ទាល់ ទើបអាចសរសេរបាន។", foot: "ទិដ្ឋភាពដំបូងត្រូវបានគូរមុនគេ ហើយវត្ថុខ្លះនៅជារាងសាមញ្ញនៅឡើយ។ វាមិនយកលុយពីនរណាឡើយ។ ការចូលមើលត្រូវបានរាប់ដោយគ្មានខូគី។",
+   only: "អ្នកអាចអាននៅទីនេះ។ មានតែអ្នកដែលនៅទីនោះផ្ទាល់ ទើបអាចសរសេរបាន។", foot: "នេះជាកំណែដំបូង។ វាមិនយកលុយពីនរណាឡើយ។ ការចូលមើលត្រូវបានរាប់ដោយគ្មានខូគី។",
    nod: "ឧបករណ៍របស់អ្នកមិនអាចបង្ហាញពិភពនេះបានទេ។ អ្នកនៅតែអាចអានអត្ថបទដើម និងសារខាងក្រោមបាន។",
    about: "នេះជាការដើរកាត់ស្រះមួយនៅពេលយប់ ជារូបភាពមួយពីអត្ថបទរបស់ Thon Ly។ តាមផ្លូវ មានអ្វីៗដែលគាត់ដឹងគុណ ហើយមួយៗមានសារខ្លីមួយ។",
    essay: "អាន The Pond at Night (ជាភាសាអង់គ្លេស)", share: "ចែករំលែកទំព័រនេះ", close: "បិទ", copied: "បានចម្លងតំណ" },
@@ -178,7 +180,7 @@ function card() {
   document.body.classList.toggle("noting", !!x && began);
   if (!x) return;
   $("kicker").textContent = x.kicker?.[lang] || ""; $("kicker").hidden = !x.kicker;
-  $("ctitle").textContent = x[lang].title; $("cnote").textContent = x[lang].note;
+  $("pic").innerHTML = ICONS[x.id]; $("ctitle").textContent = x[lang].title; $("cnote").textContent = x[lang].note;
   $("next").hidden = !(touring && reduced());
 }
 function begin() { if (began) return; began = true; document.body.classList.add("began"); $("intro").hidden = true; $("tour").hidden = false; card(); }
@@ -210,7 +212,7 @@ addEventListener("keydown", e => { if (e.code === "Escape" && noteId) walk?.clos
 paint();
 try {
   if (q.has("nogl")) throw new Error("asked for the words page");
-  const { mount } = await import("./walk/world.js?v=9bd68ea9");
+  const { mount } = await import("./walk/world.js?v=4016deb0");
   walk = mount($("world"), { things: THINGS, reduced: reduced(),
     onNote: id => { noteId = id; card(); }, onTour: on => { touring = on; $("tour").textContent = on ? W[lang].stop : W[lang].tour; card(); },
     onMove: begin, onLost: fallback, onRestored: restore });
@@ -229,7 +231,7 @@ try {
       $("stats").textContent = `${s.fps} frames/s · ${s.calls} draws · ${Math.round(s.triangles / 1000)}k triangles\n${s.width}×${s.height} (ratio ${s.ratio}) · ready in ${ready} ms · ${(bytes / 1024).toFixed(0)} KB`;
     }, 500);
   }
-  if (q.has("selftest")) (await import("./walk/selftest.js?v=a50d118f")).run(walk, THINGS);
+  if (q.has("selftest")) (await import("./walk/selftest.js?v=50767dd9")).run(walk, THINGS);
 } catch (e) {
   console.warn(e);
   fallback();
