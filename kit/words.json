@@ -1,0 +1,32 @@
+{
+  "h1": {"en": "Every screen, drawn first.", "km": "គ្រប់អេក្រង់ គូរជាមុនសិន"},
+  "share": {"en": "Share this page", "km": "ចែករំលែកទំព័រនេះ"},
+  "copied": {"en": "Link copied", "km": "បានចម្លងតំណ"},
+  "skip": {"en": "Skip to the drawings", "km": "រំលងទៅគំនូរ"},
+  "start": {"en": "Start here", "km": "ចាប់ផ្តើមនៅទីនេះ"},
+  "wall": {"en": "Every screen on one wall.", "km": "គ្រប់អេក្រង់នៅលើជញ្ជាំងតែមួយ"},
+  "wall_how": {"en": "Drag to pan, pinch to zoom, tap a screen to open it.", "km": "អូសដើម្បីរំកិល ច្បិចដើម្បីពង្រីក ប៉ះអេក្រង់ណាមួយដើម្បីបើកវា។"},
+  "wall_go": {"en": "Open the wall", "km": "បើកជញ្ជាំង"},
+  "on_wall": {"en": "See these on the wall", "km": "មើលទាំងនេះនៅលើជញ្ជាំង"},
+  "groups": {"en": "The drawings", "km": "គំនូរ"},
+  "screens": {"en": "%d screens", "km": "%d អេក្រង់"},
+  "screen": {"en": "1 screen", "km": "1 អេក្រង់"},
+  "close": {"en": "Close", "km": "បិទ"},
+  "night": {"en": "Night", "km": "យប់"},
+  "computer": {"en": "Computer", "km": "កុំព្យូទ័រ"},
+  "pause": {"en": "Pause", "km": "ផ្អាក"},
+  "play": {"en": "Play", "km": "បន្ត"},
+  "lang": {"en": "Language", "km": "ភាសា"},
+  "theme": {"en": "Theme", "km": "រូបរាង"},
+  "auto": {"en": "Auto", "km": "ស្វ័យប្រវត្តិ"},
+  "light": {"en": "Light", "km": "ភ្លឺ"},
+  "dark": {"en": "Dark", "km": "ងងឹត"},
+  "back": {"en": "All the drawings", "km": "គំនូរទាំងអស់"},
+  "fit": {"en": "Fit", "km": "ពេញអេក្រង់"},
+  "zin": {"en": "Zoom in", "km": "ពង្រីក"},
+  "zout": {"en": "Zoom out", "km": "បង្រួម"},
+  "small": {
+    "en": "These are drawings. They charge nobody, and nothing here is live. The Khmer is our own placeholder until a native reader approves it. Hidden from search by named crawler; shareable by link. This site counts visits without cookies.",
+    "km": "ទាំងនេះជាគំនូរ។ វាមិនគិតប្រាក់ពីនរណាទេ ហើយគ្មានអ្វីនៅទីនេះដំណើរការពិតឡើយ។ ភាសាខ្មែរនេះជាសេចក្តីព្រាងរបស់យើង រង់ចាំការពិនិត្យពីអ្នកភាសាខ្មែរ។ ទំព័រនេះមិនបង្ហាញក្នុងម៉ាស៊ីនស្វែងរកទេ តែអាចចែករំលែកតាមតំណបាន។ ទំព័រនេះរាប់ចំនួនអ្នកមកមើលដោយមិនប្រើខូគី។"
+  }
+}
